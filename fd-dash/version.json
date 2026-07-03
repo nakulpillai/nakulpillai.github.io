@@ -1,10 +1,15 @@
 {
-  "version": "1.2.5",
+  "version": "1.2.6",
   "name": "FD Portfolio",
   "description": "Personal fixed deposit portfolio dashboard for Indian banks",
   "icon": "icons/icon-512.png",
-  "updated": "2026-06-12",
+  "updated": "2026-07-03",
   "changelog": [
+    {
+      "version": "1.2.6",
+      "date": "2026-07-03",
+      "notes": "Deposit details: comments, customer ID, bank summary — add a timestamped comments feed and Customer ID field to deposit details, single-column detail layout, a By Bank summary widget (table + bar chart) on Home, and fix a mobile list card overflow bug."
+    },
     {
       "version": "1.2.5",
       "date": "2026-06-12",
