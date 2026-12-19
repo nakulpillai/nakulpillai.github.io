@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "name": "Food Log",
+  "description": "Log meals by chatting and track daily calories",
+  "icon": "icon.svg",
+  "updated": "2026-12-19",
+  "changelog": [
+    { "version": "1.0.0", "date": "2026-12-19", "notes": "Initial release — chat-style meal logging, calorie estimates for common foods, daily dashboard, offline PWA" }
+  ]
+}
