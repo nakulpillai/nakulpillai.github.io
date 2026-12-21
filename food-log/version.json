@@ -1,10 +1,15 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "name": "Food Log",
-  "description": "Log meals by chatting, paste daily records and see nutrition trends",
+  "description": "Log meals by chatting, keep a food library and see nutrition trends",
   "icon": "icon.svg",
   "updated": "2026-12-21",
   "changelog": [
+    {
+      "version": "1.3.0",
+      "date": "2026-12-21",
+      "notes": "Food & Recipe Library \u2014 new Library tab with saved foods and recipes (starts with 13 entries and their Index history), ingredient breakdowns, provisional values, add/edit/rename/delete with permanent FR IDs. Chat logs library foods first (Pasta, Chicken 150g, Honey 2 tbsp, Zentein Cups x2) and counts them in a weighted Consumption Index. Index history import, undo, library CSV export, copy, and backup/restore."
+    },
     {
       "version": "1.2.0",
       "date": "2026-12-21",

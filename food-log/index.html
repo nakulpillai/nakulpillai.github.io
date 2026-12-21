@@ -50,6 +50,11 @@
     <div id="trends-body"></div>
   </section>
 
+  <section id="view-library" class="view" hidden>
+    <div id="library-body"></div>
+    <input id="lib-restore" type="file" accept="application/json,.json" hidden>
+  </section>
+
   <section id="view-assess" class="view" hidden>
     <div id="assess-body"></div>
   </section>
@@ -67,6 +72,9 @@
     </a>
     <a href="#trends" data-tab="trends" class="tab" aria-label="Trends">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+    </a>
+    <a href="#library" data-tab="library" class="tab" aria-label="Library">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M19 19v2H6"/><path d="M9 8h6M9 11h4"/></svg>
     </a>
   </nav>
 
@@ -102,6 +110,7 @@
 <script src="parse.js"></script>
 <script src="stats.js"></script>
 <script src="targets.js"></script>
+<script src="library.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

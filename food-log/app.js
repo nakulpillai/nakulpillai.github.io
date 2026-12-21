@@ -4,6 +4,7 @@
   var P = window.FoodParse;
   var S = window.FoodStats;
   var TG = window.FoodTargets;
+  var L = window.FoodLibrary;
   var KEY = 'foodlog.v1';
   var DEFAULTS = {
     settings: { max: 2000, warnAt: 90, protein: 120, carbs: 230, fat: 65, maint: 0 },
@@ -20,7 +21,11 @@
   var STEP = { max: 50, warnAt: 5, protein: 5, carbs: 5, fat: 5, maint: 50 };
   var MIN = { max: 500, warnAt: 50, protein: 0, carbs: 0, fat: 0, maint: 0 };
   var MAX = { max: 6000, warnAt: 100, protein: 400, carbs: 600, fat: 200, maint: 6000 };
-  var TITLES = { chat: 'Chat', dash: 'Today', trends: 'Trends', settings: 'Settings', assess: 'Targets' };
+  var TITLES = {
+    chat: 'Chat', dash: 'Today', trends: 'Trends', settings: 'Settings', assess: 'Targets',
+    library: 'Library', lib: 'Library', libedit: 'Library', libhist: 'Index history'
+  };
+  var TAB_OF = { lib: 'library', libedit: 'library', libhist: 'library' };
   var LABEL = { kcal: 'Calories', p: 'Protein', c: 'Carbs', f: 'Fat' };
   var SHORT = { kcal: 'kcal', p: 'P', c: 'C', f: 'F' };
   var UNIT = { kcal: ' kcal', p: ' g', c: ' g', f: ' g' };
@@ -44,6 +49,7 @@
     title: $('title'), gear: $('gear'), back: $('back'),
     viewChat: $('view-chat'), viewDash: $('view-dash'), viewTrends: $('view-trends'), viewSettings: $('view-settings'),
     viewAssess: $('view-assess'), assess: $('assess-body'),
+    viewLibrary: $('view-library'), library: $('library-body'), restore: $('lib-restore'),
     trends: $('trends-body'),
     messages: $('messages'), composer: $('composer'), text: $('text'), mic: $('mic'), photo: $('photo'),
     dash: $('dash-body'), fab: $('fab'), settings: $('settings-body'),
@@ -106,11 +112,14 @@
           days: s.days || {},
           status: s.status || {},
           setup: !!s.setup,
-          profile: Object.assign({}, DEFAULTS.profile, s.profile)
+          profile: Object.assign({}, DEFAULTS.profile, s.profile),
+          library: s.library || L.seed()
         };
       }
     } catch (e) { /* fall through to defaults */ }
-    return JSON.parse(JSON.stringify(DEFAULTS));
+    var fresh = JSON.parse(JSON.stringify(DEFAULTS));
+    fresh.library = L.seed();
+    return fresh;
   }
 
   function persist() {
@@ -147,7 +156,9 @@
       source: d.source || 'manual',
       est: !!d.est,
       edited: false,
-      photo: d.photo || null
+      photo: d.photo || null,
+      lib: d.lib || null,
+      occ: d.lib ? (d.occ == null ? 1 : d.occ) : 0
     };
     state.entries.push(entry);
     persist();
@@ -283,6 +294,34 @@
       renderChat();
       return true;
     }
+    if (/^(library|refresh|index|refresh library|show library)$/.test(cmd)) {
+      say('user', text); say('bot', 'Opening the library.'); location.hash = '#library'; return true;
+    }
+    if (cmd === 'expand') { say('user', text); location.hash = '#library/all'; return true; }
+    var ex = cmd.match(/^expand\s+(.+)$/);
+    if (ex) {
+      say('user', text);
+      var it = L.find(state.library, ex[1]);
+      if (!it) { say('bot', ex[1] + ' is not in the library.'); return true; }
+      location.hash = '#lib/' + it.id;
+      return true;
+    }
+    if (/^(show )?index history$/.test(cmd)) { say('user', text); location.hash = '#libhist'; return true; }
+    if (cmd === 'copy library') { say('user', text); copyLibrary(); return true; }
+    if (/^export library$/.test(cmd)) { say('user', text); exportLibrary(); say('bot', 'Exported the library as CSV.'); return true; }
+    if (/^(migrate|backup) library$/.test(cmd)) { say('user', text); backupLibrary(); say('bot', 'Saved a library backup file.'); return true; }
+    var un = cmd.match(/^undo\s+(.+)$/);
+    if (un) {
+      say('user', text);
+      var item = L.find(state.library, un[1]);
+      var idx = -1;
+      state.entries.forEach(function (e, i) { if (item && e.lib === item.id) idx = i; });
+      if (idx < 0) { say('bot', 'No logged ' + un[1] + ' to undo.'); return true; }
+      var gone = state.entries.splice(idx, 1)[0];
+      persist();
+      say('bot', 'Removed ' + gone.name + ' (' + fmt(gone.kcal) + ' kcal) from ' + dateLabel(gone.date) + '.');
+      return true;
+    }
     if (/^export( csv)?$/.test(cmd)) {
       say('user', text);
       exportCsv();
@@ -290,6 +329,62 @@
       return true;
     }
     return false;
+  }
+
+  function leftLine(date) {
+    if (state.days[date]) say('bot', 'Note: a pasted record for today replaces logged meals in totals.');
+    var t = totalsFor(date).kcal;
+    var max = state.settings.max;
+    if (t > max) return 'Over by ' + fmt(t - max) + '.';
+    if (t >= max * state.settings.warnAt / 100) return 'Close to max: ' + fmt(max - t) + ' left.';
+    return fmt(max - t) + ' left today.';
+  }
+
+  // Meals that name saved library foods; other parts fall back to estimates.
+  function submitLibrary(text, lp, source) {
+    say('user', text);
+    var items = lp.foods.slice();
+    var unknown = [];
+    lp.rest.forEach(function (seg) {
+      var r = P.parseEntry(seg);
+      if (r.error) unknown.push(seg);
+      else items.push({ name: r.name, kcal: r.kcal, p: r.p, c: r.c, f: r.f, est: r.est });
+    });
+    if (unknown.length) {
+      say('bot', 'I don\'t know ' + unknown.join(', ') + '. Add calories, e.g. ' + unknown[0] + ' 300 kcal, or add it to the Library.');
+      return false;
+    }
+    var photo = pendingPhoto;
+    pendingPhoto = null;
+    var today = ymd(new Date());
+    items.forEach(function (x, i) {
+      addEntry({
+        name: x.name, kcal: x.kcal, p: x.p, c: x.c, f: x.f, est: !!x.est, lib: x.lib, occ: x.occ,
+        source: photo ? 'photo' : source, photo: i === 0 ? photo : null, date: today
+      });
+    });
+    var total = items.reduce(function (a, x) { return a + x.kcal; }, 0);
+    var parts = items.map(function (x) {
+      return x.name + ' ' + fmt(x.kcal) + (x.lib ? ' (' + x.lib + (x.prov ? ', provisional' : '') + ')' : ' (estimate)');
+    }).join(', ');
+    say('bot', 'Logged ' + fmt(total) + ' kcal: ' + parts + '. ' + leftLine(today));
+    return true;
+  }
+
+  function submitHistory(text) {
+    say('user', text.split(/\n/).length > 4 ? text.split(/\n/).slice(0, 3).join('\n') + '\n…' : text);
+    var added = 0, updated = 0, same = 0, bad = [];
+    L.parseHistory(text).forEach(function (h) {
+      if (!S.isDate(h.date) || h.date > today()) { bad.push(h.date); return; }
+      if (!L.byId(state.library, h.id)) { bad.push(h.id + ' not in library'); return; }
+      var k = h.date + '|' + h.id, cur = state.library.history[k];
+      if (cur === h.n) same++;
+      else { if (cur == null) added++; else updated++; state.library.history[k] = h.n; }
+    });
+    persist();
+    say('bot', 'Index history: ' + added + ' added, ' + updated + ' corrected, ' + same + ' already recorded.' +
+      (bad.length ? ' Skipped: ' + bad.join(', ') + '.' : ''));
+    return true;
   }
 
   // Returns true when the meal was logged.
@@ -301,6 +396,12 @@
     }
     if (command(text)) return true;
     if (S.looksLikeRecords(text)) return submitRecords(text);
+    if (/^\s*\d{4}-\d{2}-\d{2}[\t ,;]+fr-?\d/i.test(text)) return submitHistory(text);
+    var explicit = /\d\s*(?:kcal|cal|calories)\b/i.test(text);
+    if (!explicit) {
+      var lp = L.parse(state.library, text);
+      if (lp.foods.length) return submitLibrary(text, lp, source);
+    }
     say('user', text);
     var res = P.parseEntry(text);
     if (res.error) {
@@ -315,13 +416,7 @@
       source: photo ? 'photo' : source, photo: photo, date: today
     });
 
-    var t = totalsFor(today).kcal;
-    if (state.days[today]) say('bot', 'Note: a pasted record for today replaces logged meals in totals.');
-    var max = state.settings.max;
-    var status;
-    if (t > max) status = 'Over by ' + fmt(t - max) + '.';
-    else if (t >= max * state.settings.warnAt / 100) status = 'Close to max: ' + fmt(max - t) + ' left.';
-    else status = fmt(max - t) + ' left today.';
+    var status = leftLine(today);
     if (res.est) {
       var parts = res.items.map(function (x) {
         return (x.qty === 1 ? '' : x.qty + ' × ') + x.food + ' ' + fmt(x.kcal);
@@ -445,7 +540,7 @@
       .filter(function (e) { return e.date === selectedDate; })
       .sort(function (a, b) { return a.time < b.time ? -1 : 1; });
     var rows = list.map(function (e) {
-      var src = e.edited ? 'Edited' : e.est ? 'Estimate' : SRC_LABEL[e.source];
+      var src = e.edited ? 'Edited' : e.lib ? 'Library ' + e.lib : e.est ? 'Estimate' : SRC_LABEL[e.source];
       return '<button class="row" data-id="' + e.id + '"><div><div>' + esc(e.name) + '</div>' +
         '<small>' + MEAL_LABEL[e.meal] + ' · ' + e.time + ' · ' + src + '</small>' +
         '<small>P ' + fmt(e.p) + ' · C ' + fmt(e.c) + ' · F ' + fmt(e.f) + ' g</small></div>' +
@@ -956,23 +1051,310 @@
     location.hash = '#settings';
   });
 
+  /* ---------- library ---------- */
+
+  var libQuery = '';
+
+  function libStats() { return L.indexStats(state.library, state.entries, today()); }
+  function n1(v) { return String(Math.round(v * 10) / 10); }
+  function provMark(it, k) { return it.prov && it.prov[k] ? '*' : ''; }
+
+  function macroLine(it) {
+    return '<span><i class="dot" style="background:' + MC.p + '"></i>P ' + fmt(it.p) + ' (' + Math.round(L.proteinPct(it)) + '%)' + provMark(it, 'p') + '</span>' +
+      '<span><i class="dot" style="background:' + MC.c + '"></i>C ' + fmt(it.c) + provMark(it, 'c') + '</span>' +
+      '<span><i class="dot" style="background:' + MC.f + '"></i>F ' + fmt(it.f) + provMark(it, 'f') + '</span>';
+  }
+
+  function ingredientsTable(it) {
+    if (!it.ingredients || !it.ingredients.length) return '';
+    var rows = it.ingredients.map(function (x) {
+      return '<tr><th>' + esc(x.name) + '<small>' + esc(x.qty || '') + '</small></th><td>' + n1(x.kcal) + '</td><td>' + n1(x.p) + '</td><td>' + n1(x.c) + '</td><td>' + n1(x.f) + '</td></tr>';
+    }).join('');
+    return '<table class="tbl ing"><thead><tr><th>Ingredient</th><th>kcal</th><th>P</th><th>C</th><th>F</th></tr></thead><tbody>' + rows +
+      '</tbody><tfoot><tr><th>Saved total</th><td>' + n1(it.kcal) + '</td><td>' + n1(it.p) + '</td><td>' + n1(it.c) + '</td><td>' + n1(it.f) + '</td></tr></tfoot></table>';
+  }
+
+  function renderLibrary(expandAll) {
+    var lib = state.library, st = libStats();
+    var items = L.sorted(lib, st);
+    var q = libQuery.trim().toLowerCase();
+    var shown = q ? items.filter(function (it) { return (it.name + ' ' + it.id + ' ' + (it.group || '')).toLowerCase().indexOf(q) >= 0; }) : items;
+    var count = function (c) { return lib.items.filter(function (it) { return it.category === c; }).length; };
+    var prov = lib.items.filter(function (it) { return it.prov && (it.prov.kcal || it.prov.p || it.prov.c || it.prov.f); }).length;
+    var rows = shown.map(function (it) {
+      var s = st[it.id];
+      return '<button class="row librow" data-lib="' + it.id + '"><div><div>' + esc(it.name) + '</div>' +
+        '<small>' + it.id + ' · ' + esc((it.serving || {}).label || '') + (it.group ? ' · ' + esc(it.group) : '') + '</small>' +
+        '<small class="macroline">' + macroLine(it) + '</small>' +
+        (expandAll ? ingredientsTable(it) : '') + '</div>' +
+        '<div class="right"><b>' + fmt(it.kcal) + provMark(it, 'kcal') + '</b><small>Index ' + s.index.toFixed(2) + '</small></div></button>';
+    }).join('') || '<div class="empty">No foods match.</div>';
+    el.library.innerHTML =
+      '<input id="lib-search" class="search" type="search" placeholder="Search foods or IDs" value="' + esc(libQuery) + '" aria-label="Search library">' +
+      '<div class="chips">' +
+        '<a class="chip on" href="#libedit/new">+ Add food</a>' +
+        '<a class="chip" href="#libhist">Index history</a>' +
+        '<a class="chip" href="' + (expandAll ? '#library' : '#library/all') + '">' + (expandAll ? 'Collapse' : 'Expand all') + '</a>' +
+        '<button class="chip" data-libact="csv">Export CSV</button>' +
+        '<button class="chip" data-libact="copy">Copy</button>' +
+        '<button class="chip" data-libact="backup">Backup</button>' +
+        '<button class="chip" data-libact="restore">Restore</button>' +
+      '</div>' +
+      '<div class="range">' + lib.items.length + ' foods · ' + count('recipe') + ' recipes · ' + count('packaged') + ' packaged · ' +
+        count('restaurant') + ' restaurant' + (count('meal') ? ' · ' + count('meal') + ' meals' : '') + ' · ' + prov + ' provisional · next ' + 'FR-' + ('00' + lib.nextId).slice(-3) + '</div>' +
+      '<div class="list" id="lib-list">' + rows + '</div>' +
+      '<div class="note">Type a food in Chat to log it, e.g. Pasta, Chicken 150g, Honey 2 tbsp, Zentein Cups x2. * provisional value.</div>';
+    var inp = $('lib-search');
+    inp.addEventListener('input', function () {
+      libQuery = inp.value;
+      var pos = inp.selectionStart;
+      renderLibrary(expandAll);
+      var again = $('lib-search');
+      again.focus();
+      again.setSelectionRange(pos, pos);
+    });
+  }
+
+  function renderLibItem(id) {
+    var it = L.byId(state.library, id);
+    if (!it) { el.library.innerHTML = '<div class="empty">' + esc(id) + ' is not in the library.</div>'; return; }
+    var s = libStats()[it.id], sv = it.serving || {};
+    var sum = L.ingredientTotal(it);
+    var differs = it.ingredients && it.ingredients.length &&
+      ['kcal', 'p', 'c', 'f'].some(function (k) { return Math.abs(sum[k] - it[k]) >= 0.5; });
+    var row = function (k, label, unit, extra) {
+      return '<div class="drow"><span><i class="dot" style="background:' + MC[k] + '"></i>' + label + '</span><b>' + n1(it[k]) + unit + provMark(it, k) + '</b>' +
+        '<span class="muted">' + (extra || '') + (it.prov && it.prov[k] ? 'provisional' : '') + '</span></div>';
+    };
+    el.library.innerHTML =
+      '<div class="libhead"><div class="big2">' + esc(it.name) + '</div>' +
+      '<div class="muted">' + it.id + ' · ' + esc(L.CATEGORY[it.category] || '') + '</div>' +
+      (it.product ? '<div class="muted">' + esc(it.product) + '</div>' : '') +
+      '<div class="muted">' + (sv.type === 'scale' ? 'Scales from ' : 'Fixed serving: ') + esc(sv.label || '') + '</div></div>' +
+      '<div class="detail">' +
+        row('kcal', 'Calories', ' kcal') + row('p', 'Protein', ' g', Math.round(L.proteinPct(it)) + '% of kcal ') +
+        row('c', 'Carbs', ' g') + row('f', 'Fat', ' g') +
+      '</div>' +
+      (it.extra ? '<div class="note">' + esc(it.extra) + '</div>' : '') +
+      '<div class="pills"><button class="pill primary" data-liblog="' + it.id + '">Log ' + esc(sv.type === 'scale' ? sv.amount + ' ' + sv.unit : '1 serving') + ' today</button>' +
+        '<a class="pill" href="#libedit/' + it.id + '">Edit</a><button class="pill danger" data-libdel="' + it.id + '">Delete</button></div>' +
+      (it.ingredients && it.ingredients.length ? sec('Ingredients', ingredientsTable(it) +
+        (differs ? '<div class="note">Ingredients add up to ' + n1(sum.kcal) + ' kcal / P ' + n1(sum.p) + ' / C ' + n1(sum.c) + ' / F ' + n1(sum.f) +
+          '. The saved total is kept.</div><button class="pill" data-libsum="' + it.id + '">Use ingredient total</button>' : '')) : '') +
+      sec('Consumption Index', '<div class="drow"><span>Index</span><b>' + s.index.toFixed(2) + '</b><span class="muted">' + (s.last ? 'last ' + esc(shortDate(s.last)) : 'never') + '</span></div>' +
+        '<div class="drow"><span>1–30 / 31–60 / 61–90 days</span><b>' + s.b1 + ' / ' + s.b2 + ' / ' + s.b3 + '</b><span></span></div>') +
+      (it.source ? sec('Source', '<div class="prose">' + esc(it.source) + '</div>') : '') +
+      (it.notes ? sec('Notes', '<div class="prose">' + esc(it.notes) + '</div>') : '') +
+      (it.photos ? sec('Photo references', '<div class="prose">' + esc(it.photos) + '</div>') : '');
+  }
+
+  function renderLibEdit(id) {
+    var it = id === 'new' ? null : L.byId(state.library, id);
+    if (id !== 'new' && !it) { el.library.innerHTML = '<div class="empty">Not found.</div>'; return; }
+    var d = it || { name: '', group: '', category: 'packaged', product: '', serving: { type: 'fixed', label: '1 serving' }, kcal: '', p: '', c: '', f: '', prov: {}, extra: '', ingredients: [], source: '', notes: '', photos: '' };
+    var sv = d.serving || { type: 'fixed' }, pv = d.prov || {};
+    var txt = function (k, label, v, ph) { return '<label>' + label + '<input data-e="' + k + '" value="' + esc(v == null ? '' : v) + '" placeholder="' + (ph || '') + '"></label>'; };
+    var num = function (k, label, v) { return '<label>' + label + '<input data-e="' + k + '" type="number" inputmode="decimal" min="0" step="any" value="' + esc(v === '' || v == null ? '' : v) + '"></label>'; };
+    var opt = function (v, label, cur) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + label + '</option>'; };
+    var ingText = (d.ingredients || []).map(function (x) { return [x.name, x.qty, x.kcal, x.p, x.c, x.f].join(' | '); }).join('\n');
+    el.library.innerHTML = '<div class="form">' +
+      (it ? '<div class="muted">' + it.id + ' (permanent)</div>' : '<div class="muted">Will be saved as FR-' + ('00' + state.library.nextId).slice(-3) + '</div>') +
+      txt('name', 'Name', d.name, 'e.g. Greek yogurt') +
+      '<div class="row2">' +
+        '<label>Category<select data-e="category">' + Object.keys(L.CATEGORY).map(function (k) { return opt(k, L.CATEGORY[k], d.category); }).join('') + '</select></label>' +
+        txt('group', 'Brand group', d.group, 'optional') + '</div>' +
+      txt('product', 'Product', d.product, 'optional') +
+      '<div class="row2"><label>Serving<select data-e="stype">' + opt('fixed', 'Fixed serving', sv.type) + opt('scale', 'Scales by amount', sv.type) + '</select></label>' +
+        txt('slabel', 'Serving label', sv.label, '1 package (65 g)') + '</div>' +
+      '<div class="row2" data-scale' + (sv.type === 'scale' ? '' : ' hidden') + '>' + num('samount', 'Per amount', sv.amount == null ? 100 : sv.amount) +
+        '<label>Unit<select data-e="sunit">' + opt('g', 'g', sv.unit) + opt('ml', 'mL', sv.unit) + opt('tbsp', 'tbsp', sv.unit) + '</select></label></div>' +
+      '<div class="row2">' + num('kcal', 'kcal', d.kcal) + num('p', 'P g', d.p) + num('c', 'C g', d.c) + num('f', 'F g', d.f) + '</div>' +
+      '<div class="checks">Provisional: ' + ['kcal', 'p', 'c', 'f'].map(function (k) {
+        return '<label><input type="checkbox" data-prov="' + k + '"' + (pv[k] ? ' checked' : '') + '> ' + SHORT[k] + '</label>';
+      }).join('') + '</div>' +
+      txt('extra', 'Other label info', d.extra, 'Fibre 1 g · Sugars 10 g') +
+      '<label>Ingredients, one per line: name | quantity | kcal | P | C | F<textarea data-e="ingredients" rows="4" placeholder="Large eggs | 2 (105 g) | 151 | 13 | 1 | 10">' + esc(ingText) + '</textarea></label>' +
+      txt('source', 'Source', d.source, 'Nutrition label') +
+      '<label>Notes<textarea data-e="notes" rows="3">' + esc(d.notes || '') + '</textarea></label>' +
+      txt('photos', 'Photo references', d.photos, 'optional') +
+      '<div class="actions"><button type="button" data-libcancel="1">Cancel</button><button type="button" class="primary" data-libsave="' + (it ? it.id : 'new') + '">Save</button></div>' +
+      '</div>';
+  }
+
+  function libFormValue(k) { var x = el.library.querySelector('[data-e="' + k + '"]'); return x ? x.value.trim() : ''; }
+
+  function saveLibEdit(id) {
+    var lib = state.library;
+    var name = libFormValue('name');
+    var kcal = parseFloat(libFormValue('kcal'));
+    var problem = !name ? ['name', 'Add a name'] : isNaN(kcal) || kcal < 0 ? ['kcal', 'Add calories'] : null;
+    var clash = name && lib.items.some(function (x) { return x.id !== id && x.name.toLowerCase() === name.toLowerCase(); });
+    if (!problem && clash) problem = ['name', 'Already in the library'];
+    if (problem) {
+      var inp = el.library.querySelector('[data-e="' + problem[0] + '"]');
+      inp.setCustomValidity(problem[1]); inp.reportValidity();
+      inp.addEventListener('input', function clr() { inp.setCustomValidity(''); inp.removeEventListener('input', clr); });
+      return;
+    }
+    var stype = libFormValue('stype');
+    var prov = {};
+    el.library.querySelectorAll('[data-prov]').forEach(function (c) { if (c.checked) prov[c.dataset.prov] = true; });
+    var ingredients = libFormValue('ingredients').split('\n').map(function (line) {
+      var p = line.split('|').map(function (x) { return x.trim(); });
+      if (!p[0]) return null;
+      return { name: p[0], qty: p[1] || '', kcal: +p[2] || 0, p: +p[3] || 0, c: +p[4] || 0, f: +p[5] || 0 };
+    }).filter(Boolean);
+    var data = {
+      name: name, group: libFormValue('group'), category: libFormValue('category'), product: libFormValue('product'),
+      serving: stype === 'scale'
+        ? { type: 'scale', amount: parseFloat(libFormValue('samount')) || 100, unit: libFormValue('sunit'), label: libFormValue('slabel') || (libFormValue('samount') + ' ' + libFormValue('sunit')) }
+        : { type: 'fixed', label: libFormValue('slabel') || '1 serving' },
+      kcal: kcal, p: parseFloat(libFormValue('p')) || 0, c: parseFloat(libFormValue('c')) || 0, f: parseFloat(libFormValue('f')) || 0,
+      prov: prov, extra: libFormValue('extra'), ingredients: ingredients,
+      source: libFormValue('source'), notes: libFormValue('notes'), photos: libFormValue('photos')
+    };
+    var it = id === 'new' ? null : L.byId(lib, id);
+    if (it) Object.assign(it, data);
+    else { it = Object.assign({ id: L.newId(lib) }, data); lib.items.push(it); }
+    persist();
+    location.hash = '#lib/' + it.id;
+  }
+
+  function renderLibHistory() {
+    var lib = state.library, st = libStats();
+    var items = L.sorted(lib, st);
+    var tot = { b1: 0, b2: 0, b3: 0, index: 0 };
+    var sumRows = items.map(function (it) {
+      var s = st[it.id];
+      tot.b1 += s.b1; tot.b2 += s.b2; tot.b3 += s.b3; tot.index += s.index;
+      return '<tr><th>' + it.id + ' ' + esc(it.name) + '</th><td>' + s.b1 + '</td><td>' + s.b2 + '</td><td>' + s.b3 + '</td><td>' + s.index.toFixed(2) + '</td></tr>';
+    }).join('');
+    var occ = L.occurrences(lib, state.entries);
+    var keys = Object.keys(occ).sort().reverse();
+    var recRows = keys.map(function (k) {
+      var p = k.split('|'), it = L.byId(lib, p[1]);
+      return '<tr><th>' + esc(shortDate(p[0])) + '</th><td class="l">' + p[1] + ' ' + esc(it ? it.name : '(deleted)') + '</td><td>' + n1(occ[k].n) + '</td><td class="l muted">' + occ[k].src + '</td></tr>';
+    }).join('');
+    el.library.innerHTML =
+      '<div class="range">Weights: last 30 days 1.00 · 31–60 days 0.75 · 61–90 days 0.50 · older 0. Counts come from meals logged here and imported history; the same date and food never count twice.</div>' +
+      sec('Summary', '<table class="tbl wrap"><thead><tr><th>Food</th><th>1–30d</th><th>–60d</th><th>–90d</th><th>Index</th></tr></thead><tbody>' + sumRows +
+        '</tbody><tfoot><tr><th>Total</th><td>' + n1(tot.b1) + '</td><td>' + n1(tot.b2) + '</td><td>' + n1(tot.b3) + '</td><td>' + tot.index.toFixed(2) + '</td></tr></tfoot></table>') +
+      sec('Dated records (' + keys.length + ')', '<table class="tbl wrap"><thead><tr><th>Date</th><th class="l">Food</th><th>#</th><th class="l">From</th></tr></thead><tbody>' +
+        (recRows || '<tr class="miss"><td colspan="4">No records</td></tr>') + '</tbody></table>' +
+        '<div class="note">To import history, paste lines like 2026-12-17 FR-001 Pasta 1 in Chat. Pasting the same lines again changes nothing; a different count replaces the old one.</div>');
+  }
+
+  function download(name, type, content) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: type }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function exportLibrary() { download('food-library-' + today() + '.csv', 'text/csv', L.csv(state.library, libStats())); }
+  function backupLibrary() {
+    download('food-library-backup-' + today() + '.json', 'application/json',
+      JSON.stringify({ app: 'food-log-library', version: 1, saved: today(), library: state.library }, null, 2));
+  }
+  function copyLibrary() {
+    var t = L.text(state.library, libStats());
+    var done = function () { say('bot', 'Library copied. Paste it anywhere.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, function () { download('food-library-' + today() + '.txt', 'text/plain', t); say('bot', 'Copy was blocked, so the library was saved as a text file.'); });
+    } else { download('food-library-' + today() + '.txt', 'text/plain', t); say('bot', 'Saved the library as a text file.'); }
+  }
+
+  function logLibraryItem(id) {
+    var it = L.byId(state.library, id);
+    if (!it) return;
+    var sv = it.serving || {};
+    addEntry({ name: it.name + (sv.type === 'scale' ? ' ' + sv.amount + ' ' + sv.unit : ''), kcal: it.kcal, p: it.p, c: it.c, f: it.f,
+      lib: it.id, occ: 1, source: 'manual', date: today() });
+    say('bot', 'Logged ' + it.name + ' ' + fmt(it.kcal) + ' kcal (' + it.id + '). ' + leftLine(today()));
+  }
+
+  el.library.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-lib],[data-libact],[data-liblog],[data-libdel],[data-libsum],[data-libsave],[data-libcancel]');
+    if (!t) return;
+    var d = t.dataset;
+    if (d.lib) { location.hash = '#lib/' + d.lib; return; }
+    if (d.libact === 'csv') exportLibrary();
+    if (d.libact === 'backup') backupLibrary();
+    if (d.libact === 'copy') { copyLibrary(); t.textContent = 'Copied'; }
+    if (d.libact === 'restore') el.restore.click();
+    if (d.liblog) { logLibraryItem(d.liblog); t.textContent = 'Logged ✓'; t.disabled = true; }
+    if (d.libdel) {
+      var it = L.byId(state.library, d.libdel);
+      if (it && confirm('Delete ' + it.id + ' ' + it.name + '? Its ID will not be reused. Logged meals stay in your history.')) {
+        state.library.items = state.library.items.filter(function (x) { return x !== it; });
+        Object.keys(state.library.history).forEach(function (k) { if (k.split('|')[1] === it.id) delete state.library.history[k]; });
+        persist();
+        location.hash = '#library';
+      }
+    }
+    if (d.libsum) {
+      var x = L.byId(state.library, d.libsum), s = L.ingredientTotal(x);
+      if (confirm('Replace the saved total of ' + x.name + ' with the ingredient total (' + n1(s.kcal) + ' kcal / P ' + n1(s.p) + ' / C ' + n1(s.c) + ' / F ' + n1(s.f) + ')?')) {
+        x.kcal = s.kcal; x.p = s.p; x.c = s.c; x.f = s.f;
+        persist();
+        renderLibItem(x.id);
+      }
+    }
+    if (d.libsave) saveLibEdit(d.libsave);
+    if (d.libcancel) history.back();
+  });
+
+  el.library.addEventListener('change', function (e) {
+    if (e.target.dataset && e.target.dataset.e === 'stype') {
+      el.library.querySelector('[data-scale]').hidden = e.target.value !== 'scale';
+    }
+  });
+
+  el.restore.addEventListener('change', function () {
+    var file = el.restore.files && el.restore.files[0];
+    el.restore.value = '';
+    if (!file) return;
+    file.text().then(function (txt) {
+      var data = JSON.parse(txt);
+      var lib = data && data.library;
+      if (!lib || !Array.isArray(lib.items) || typeof lib.history !== 'object') throw new Error('bad');
+      if (!confirm('Replace the library (' + state.library.items.length + ' foods) with the backup (' + lib.items.length + ' foods)?')) return;
+      lib.nextId = Math.max(lib.nextId || 1, 1 + lib.items.reduce(function (m, x) { return Math.max(m, +String(x.id).replace(/\D/g, '') || 0); }, 0));
+      state.library = lib;
+      persist();
+      renderLibrary(false);
+    }).catch(function () { alert('That file is not a library backup.'); });
+  });
+
   /* ---------- routing ---------- */
 
   function route() {
-    var name = (location.hash || '#chat').slice(1);
+    var parts = (location.hash || '#chat').slice(1).split('/');
+    var name = parts[0], arg = decodeURIComponent(parts[1] || '');
     if (!TITLES[name]) name = 'chat';
+    var sub = name === 'settings' || name === 'assess' || name === 'lib' || name === 'libedit' || name === 'libhist';
     el.viewChat.hidden = name !== 'chat';
     el.viewDash.hidden = name !== 'dash';
     el.viewTrends.hidden = name !== 'trends';
     el.viewSettings.hidden = name !== 'settings';
     el.viewAssess.hidden = name !== 'assess';
+    el.viewLibrary.hidden = !(name === 'library' || TAB_OF[name]);
     el.fab.hidden = name !== 'dash';
-    el.gear.hidden = name === 'settings' || name === 'assess';
-    el.back.hidden = name !== 'settings' && name !== 'assess';
-    el.back.setAttribute('href', name === 'assess' ? '#settings' : '#chat');
+    el.gear.hidden = sub;
+    el.back.hidden = !sub;
+    el.back.setAttribute('href', name === 'assess' ? '#settings'
+      : name === 'libedit' && arg !== 'new' ? '#lib/' + arg
+      : TAB_OF[name] ? '#library' : '#chat');
+    var tab = TAB_OF[name] || name;
     document.querySelectorAll('.tab').forEach(function (a) {
-      a.classList.toggle('active', a.dataset.tab === name);
+      a.classList.toggle('active', a.dataset.tab === tab);
     });
+    if (name === 'library') { el.title.textContent = 'Library'; renderLibrary(arg === 'all'); }
+    if (name === 'lib') { el.title.textContent = 'Library'; renderLibItem(arg); }
+    if (name === 'libedit') { el.title.textContent = arg === 'new' ? 'New food' : 'Edit food'; renderLibEdit(arg); }
+    if (name === 'libhist') { el.title.textContent = 'Index history'; renderLibHistory(); }
+    if (TAB_OF[name] || name === 'library') el.viewLibrary.scrollTop = 0;
     if (name === 'chat') { el.title.textContent = 'Chat'; renderChat(); }
     if (name === 'dash') renderDash();
     if (name === 'trends') { el.title.textContent = 'Trends'; renderTrends(); }

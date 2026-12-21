@@ -246,7 +246,8 @@ button { cursor: pointer; }
 .tabs {
   display: flex;
   justify-content: center;
-  gap: 64px;
+  justify-content: space-around;
+  gap: 0;
   padding: 10px 24px calc(env(safe-area-inset-bottom) + 18px);
   border-top: 1px solid var(--line);
   background: var(--bg);
@@ -434,3 +435,41 @@ table.mini small { color: var(--muted); font-weight: 400; }
 .pill.primary { background: var(--ink); color: var(--bg); border-color: transparent; }
 .note { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.4; }
 #assess-result .detail { margin-top: 20px; }
+
+/* library */
+#library-body { padding: 4px 24px 40px; }
+.search {
+  width: 100%; height: 44px; margin-top: 4px; padding: 0 16px;
+  border: 1px solid var(--line); border-radius: 22px; background: var(--bg); font-size: 15px; outline: none;
+}
+.search:focus { border-color: var(--ink); }
+a.chip { text-decoration: none; color: var(--ink); }
+a.chip.on { color: var(--bg); }
+.librow .right { text-align: right; flex: 0 0 auto; }
+.librow .right small { white-space: nowrap; }
+.row small.macroline { display: flex; gap: 12px; flex-wrap: wrap; }
+.macroline .dot { width: 6px; height: 6px; margin-right: 4px; }
+.libhead { margin-top: 8px; }
+.libhead .muted { font-size: 13px; margin-top: 3px; }
+.big2 { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.prose { font-size: 14px; line-height: 1.45; white-space: pre-line; margin-top: 6px; }
+.pill.danger { color: var(--over); }
+button.pill { cursor: pointer; }
+.tbl.ing { margin-top: 8px; }
+.tbl.ing th small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.tbl.ing th:first-child { white-space: normal; padding-right: 8px; }
+.tbl td.l, .tbl th.l { text-align: left; padding-left: 10px; }
+.librow .tbl.ing { font-size: 12px; }
+.form textarea {
+  display: block; width: 100%; margin-top: 6px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 12px; font-size: 14px; background: var(--bg); color: var(--ink); resize: vertical;
+}
+.checks { display: flex; gap: 14px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.form .checks label { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
+.form .checks input { width: auto; height: auto; margin: 0; display: inline; }
+.form .muted { font-size: 13px; margin-top: 6px; }
+
+.tbl td, .tbl thead th:not(:first-child), .tbl tfoot th:not(:first-child) { padding-left: 12px; }
+.tbl.ing td { padding-left: 8px; }
+.tbl.wrap th:first-child, .tbl.wrap td.l { white-space: normal; }
+.tbl.wrap td.l { min-width: 0; }

@@ -12,6 +12,7 @@
   "shortcuts": [
     { "name": "Add a meal", "url": "./#chat", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] },
     { "name": "Today", "url": "./#dash", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] },
-    { "name": "Trends", "url": "./#trends", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+    { "name": "Trends", "url": "./#trends", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "Library", "url": "./#library", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
   ]
 }
