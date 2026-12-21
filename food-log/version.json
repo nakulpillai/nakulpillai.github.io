@@ -1,10 +1,19 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Food Log",
-  "description": "Log meals by chatting and track daily calories",
+  "description": "Log meals by chatting, paste daily records and see nutrition trends",
   "icon": "icon.svg",
-  "updated": "2026-12-19",
+  "updated": "2026-12-21",
   "changelog": [
-    { "version": "1.0.0", "date": "2026-12-19", "notes": "Initial release — chat-style meal logging, calorie estimates for common foods, daily dashboard, offline PWA" }
+    {
+      "version": "1.1.0",
+      "date": "2026-12-21",
+      "notes": "Nutrition dashboard \u2014 paste daily records (Date kcal P C F Status) in chat, new Trends tab with period filters, average intake bars, calorie deficit, calorie calendar, daily charts with 7/14/30-day moving averages, target differences, calorie distribution and records table. Mark days complete, maintenance calories setting, CSV export, and automatic dark mode."
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-19",
+      "notes": "Initial release \u2014 chat-style meal logging, calorie estimates for common foods, daily dashboard, offline PWA"
+    }
   ]
 }

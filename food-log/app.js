@@ -2,16 +2,27 @@
   'use strict';
 
   var P = window.FoodParse;
+  var S = window.FoodStats;
   var KEY = 'foodlog.v1';
   var DEFAULTS = {
-    settings: { max: 2000, warnAt: 90, protein: 120, carbs: 230, fat: 65 },
+    settings: { max: 2000, warnAt: 90, protein: 120, carbs: 230, fat: 65, maint: 0 },
     entries: [],
-    chat: []
+    chat: [],
+    days: {},
+    status: {},
+    setup: false
   };
-  var STEP = { max: 50, warnAt: 5, protein: 5, carbs: 5, fat: 5 };
-  var MIN = { max: 500, warnAt: 50, protein: 0, carbs: 0, fat: 0 };
-  var MAX = { max: 6000, warnAt: 100, protein: 400, carbs: 600, fat: 200 };
-  var TITLES = { chat: 'Chat', dash: 'Today', settings: 'Settings' };
+  var STEP = { max: 50, warnAt: 5, protein: 5, carbs: 5, fat: 5, maint: 50 };
+  var MIN = { max: 500, warnAt: 50, protein: 0, carbs: 0, fat: 0, maint: 0 };
+  var MAX = { max: 6000, warnAt: 100, protein: 400, carbs: 600, fat: 200, maint: 6000 };
+  var TITLES = { chat: 'Chat', dash: 'Today', trends: 'Trends', settings: 'Settings' };
+  var LABEL = { kcal: 'Calories', p: 'Protein', c: 'Carbs', f: 'Fat' };
+  var SHORT = { kcal: 'kcal', p: 'P', c: 'C', f: 'F' };
+  var UNIT = { kcal: ' kcal', p: ' g', c: ' g', f: ' g' };
+  // Metric colours for progress bars and summaries; charts use CHART for fat.
+  var MC = { kcal: '#C0C0C0', p: '#16A34A', c: '#3B82F6', f: '#EAB308' };
+  var FAT_CHART = '#A855F7';
+  var PERIODS = [[7, '7D'], [14, '14D'], [30, '30D'], [60, '60D'], [90, '90D'], [0, 'All Time']];
   var MEAL_LABEL = { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner' };
   var SRC_LABEL = { chat: 'Chat', voice: 'Voice', photo: 'Photo', manual: 'Manual' };
 
@@ -21,11 +32,13 @@
   var editingId = null;
   var listening = false;
   var rec = null;
+  var trend = { n: 7, metric: 'all', ma14: false, ma30: false, month: ymd(new Date()).slice(0, 7), sel: null };
 
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     title: $('title'), gear: $('gear'), back: $('back'),
-    viewChat: $('view-chat'), viewDash: $('view-dash'), viewSettings: $('view-settings'),
+    viewChat: $('view-chat'), viewDash: $('view-dash'), viewTrends: $('view-trends'), viewSettings: $('view-settings'),
+    trends: $('trends-body'),
     messages: $('messages'), composer: $('composer'), text: $('text'), mic: $('mic'), photo: $('photo'),
     dash: $('dash-body'), fab: $('fab'), settings: $('settings-body'),
     tabs: $('tabs'), dlg: $('edit'), dlgTitle: $('edit-title'), form: $('edit-form'),
@@ -50,6 +63,26 @@
     var h = d.getHours();
     return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 17 ? 'snack' : 'dinner';
   }
+  function today() { return ymd(new Date()); }
+  function signed(v, unit) {
+    var r = Math.round(v);
+    return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r)) + (unit || '');
+  }
+  function signedPct(v) {
+    var r = Math.round(v * 10) / 10;
+    return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(1) + '%';
+  }
+  function shortDate(s) {
+    var d = ymdToDate(s);
+    var o = { month: 'short', day: 'numeric' };
+    if (d.getFullYear() !== new Date().getFullYear()) o.year = '2-digit';
+    return d.toLocaleDateString('en-US', o);
+  }
+  function targets() {
+    var s = state.settings;
+    return { kcal: s.max, p: s.protein, c: s.carbs, f: s.fat };
+  }
+  function allRecords() { return S.records(state, today()); }
   function dateLabel(s) {
     return ymdToDate(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   }
@@ -63,7 +96,10 @@
         return {
           settings: Object.assign({}, DEFAULTS.settings, s.settings),
           entries: s.entries || [],
-          chat: s.chat || []
+          chat: s.chat || [],
+          days: s.days || {},
+          status: s.status || {},
+          setup: !!s.setup
         };
       }
     } catch (e) { /* fall through to defaults */ }
@@ -121,16 +157,132 @@
   }
 
   function renderChat() {
+    var setup = state.setup ? '' :
+      '<div class="b bot">Before tracking, set your daily targets: calories, protein, carbs, fat, and maintenance calories (optional).' +
+      '<a class="pill" href="#settings">Set targets</a></div>';
     if (!state.chat.length) {
-      el.messages.innerHTML = '<div class="b bot">Type what you ate, e.g. 3 eggs and toast, or add calories: Chicken bowl 620 kcal.</div>';
+      el.messages.innerHTML = setup + '<div class="b bot">Type what you ate, e.g. 3 eggs and toast, or add calories: Chicken bowl 620 kcal.' +
+        ' Paste daily records as Date kcal P C F Status, e.g. 2026-12-18 2350 180 250 70 Complete. Say dashboard for trends.</div>';
       return;
     }
-    el.messages.innerHTML = state.chat.map(function (m) {
+    el.messages.innerHTML = setup + state.chat.map(function (m) {
+      if (m.card) return '<div class="b bot card">' + recordCard(m) + '</div>';
       var img = m.photo ? '<img class="thumb" src="' + m.photo + '" alt="Meal photo">' : '';
       var txt = m.text ? '<div>' + esc(m.text) + '</div>' : '';
       return '<div class="b ' + (m.role === 'user' ? 'me' : 'bot') + '">' + img + txt + '</div>';
     }).join('');
     el.messages.scrollTop = el.messages.scrollHeight;
+  }
+
+  function meter(k, val, target) {
+    var pct = target ? val / target * 100 : 0;
+    return '<div class="mbar"><div class="mhead"><span><i class="dot" style="background:' + MC[k] + '"></i>' + LABEL[k] + '</span>' +
+      '<span><b>' + fmt(val) + '</b> / ' + fmt(target) + UNIT[k] + ' · ' + Math.round(pct) + '%</span></div>' +
+      '<div class="track"><i style="width:' + Math.min(100, pct) + '%;background:' + MC[k] + '"></i></div></div>';
+  }
+
+  // Snapshot of one day and the averages at the moment a record was pasted.
+  function recordSnapshot(date) {
+    var t = today();
+    var recs = allRecords();
+    var r = recs[date];
+    var avgs = [[7, '7D'], [14, '14D'], [0, 'All']].map(function (x) {
+      var sum = S.summary(S.period(recs, t, x[0]).done, state.settings);
+      return { label: x[1], n: sum.n, avg: sum.avg };
+    });
+    return { date: date, status: r.status, day: { kcal: r.kcal, p: r.p, c: r.c, f: r.f }, target: targets(), avgs: avgs };
+  }
+
+  function recordCard(m) {
+    var c = m.card;
+    var html = '<div>' + esc(m.text) + '</div>' +
+      '<div class="ctitle">' + esc(dateLabel(c.date)) + ' · ' + (c.status === 'complete' ? 'Complete' : 'Incomplete, not in averages') + '</div>' +
+      S.METRICS.map(function (k) { return meter(k, c.day[k], c.target[k]); }).join('') +
+      '<table class="mini"><tr><th></th><th>kcal</th><th>P</th><th>C</th><th>F</th></tr>' +
+      c.avgs.map(function (a) {
+        return '<tr><th>' + a.label + ' <small>' + a.n + 'd</small></th>' +
+          (a.n ? S.METRICS.map(function (k) { return '<td>' + fmt(a.avg[k]) + '</td>'; }).join('')
+               : '<td colspan="4" class="muted">No completed days</td>') + '</tr>';
+      }).join('') + '</table>' +
+      '<a class="pill" href="#trends">Full dashboard</a>';
+    return html;
+  }
+
+  function submitRecords(text) {
+    var lines = text.split(/\n/);
+    say('user', lines.length > 4 ? lines.slice(0, 3).join('\n') + '\n… ' + (lines.length - 3) + ' more lines' : text);
+    var t = today();
+    var added = [], updated = [], bad = [];
+    S.parseRecords(text).forEach(function (r) {
+      if (!r.valid) { bad.push(r.date + ' is not a real date'); return; }
+      if (r.date > t) { bad.push(r.date + ' is in the future'); return; }
+      (state.days[r.date] ? updated : added).push(r.date);
+      state.days[r.date] = { kcal: r.kcal, p: r.p, c: r.c, f: r.f, status: r.status };
+    });
+    if (!added.length && !updated.length) {
+      say('bot', bad.length ? 'Not saved: ' + bad.join('; ') + '.' :
+        'Could not read that. Use: Date kcal P C F Status, e.g. 2026-12-18 2350 180 250 70 Complete.');
+      return false;
+    }
+    var parts = [];
+    if (added.length) parts.push((added.length === 1 ? 'Added ' + added[0] : 'Added ' + added.length + ' days'));
+    if (updated.length) parts.push((updated.length === 1 ? 'Updated ' + updated[0] : 'Updated ' + updated.length + ' days'));
+    var msg = parts.join(', ') + '.' + (bad.length ? ' Skipped: ' + bad.join('; ') + '.' : '');
+    var last = added.concat(updated).sort().pop();
+    persist();
+    state.chat.push({ role: 'bot', text: msg, card: recordSnapshot(last) });
+    if (state.chat.length > 60) state.chat = state.chat.slice(-60);
+    persist();
+    renderChat();
+    return true;
+  }
+
+  function setStatus(date, status) {
+    if (state.days[date]) state.days[date].status = status;
+    else {
+      var dflt = date < today() ? 'complete' : 'open';
+      if (status === dflt) delete state.status[date];
+      else state.status[date] = status;
+    }
+    persist();
+  }
+
+  function exportCsv() {
+    var blob = new Blob([S.csv(allRecords())], { type: 'text/csv' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'food-log-' + today() + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  // Chat commands; returns true when the text was one.
+  function command(text) {
+    var cmd = text.toLowerCase().replace(/[.!]+$/, '').trim();
+    if (/^(full |new |refresh )?dashboard$/.test(cmd)) {
+      say('user', text);
+      say('bot', 'Opening the dashboard.');
+      location.hash = '#trends';
+      return true;
+    }
+    if (/^(done|complete|day complete|close day|close today|mark (today|day) complete)$/.test(cmd)) {
+      say('user', text);
+      var r = allRecords()[today()];
+      if (!r) { say('bot', 'Nothing logged today yet.'); return true; }
+      setStatus(today(), 'complete');
+      state.chat.push({ role: 'bot', text: 'Today marked complete.', card: recordSnapshot(today()) });
+      persist();
+      renderChat();
+      return true;
+    }
+    if (/^export( csv)?$/.test(cmd)) {
+      say('user', text);
+      exportCsv();
+      say('bot', 'Exported ' + Object.keys(allRecords()).length + ' days as CSV.');
+      return true;
+    }
+    return false;
   }
 
   // Returns true when the meal was logged.
@@ -140,6 +292,8 @@
       if (pendingPhoto) say('bot', 'Now add the name and calories.');
       return false;
     }
+    if (command(text)) return true;
+    if (S.looksLikeRecords(text)) return submitRecords(text);
     say('user', text);
     var res = P.parseEntry(text);
     if (res.error) {
@@ -155,6 +309,7 @@
     });
 
     var t = totalsFor(today).kcal;
+    if (state.days[today]) say('bot', 'Note: a pasted record for today replaces logged meals in totals.');
     var max = state.settings.max;
     var status;
     if (t > max) status = 'Over by ' + fmt(t - max) + '.';
@@ -193,9 +348,20 @@
     });
   }
 
+  function grow() {
+    el.text.style.height = 'auto';
+    el.text.style.height = Math.min(140, el.text.scrollHeight) + 'px';
+  }
   el.composer.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (submit(el.text.value, 'chat')) el.text.value = '';
+    if (submit(el.text.value, 'chat')) { el.text.value = ''; grow(); }
+  });
+  el.text.addEventListener('input', grow);
+  el.text.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      el.composer.requestSubmit ? el.composer.requestSubmit() : el.composer.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
   });
 
   el.photo.addEventListener('change', function () {
@@ -243,7 +409,9 @@
     var s = state.settings;
     var max = s.max;
     var today = ymd(new Date());
-    var t = totalsFor(selectedDate);
+    var recs = allRecords();
+    var r = recs[selectedDate];
+    var t = r || { kcal: 0, p: 0, c: 0, f: 0 };
     el.title.textContent = selectedDate === today ? 'Today' : dateLabel(selectedDate);
 
     var left = max - t.kcal;
@@ -254,7 +422,7 @@
 
     var days = [];
     for (var i = 6; i >= 0; i--) days.push(addDays(selectedDate, -i));
-    var vals = days.map(function (d) { return totalsFor(d).kcal; });
+    var vals = days.map(function (d) { return recs[d] ? recs[d].kcal : 0; });
     var scale = Math.max(max, Math.max.apply(null, vals)) * 1.05;
     var week = days.map(function (d, idx) {
       var v = vals[idx];
@@ -286,7 +454,7 @@
       '<div class="big">' + fmt(t.kcal) + '</div>' +
       '<div class="sub">of ' + fmt(max) + ' kcal</div>' +
       '<div class="bar' + (t.kcal > max ? ' over' : '') + '"><i style="width:' + Math.min(100, t.kcal / max * 100) + '%"></i></div>' +
-      statusHtml +
+      statusHtml + dayState(r) +
       '<div class="macros">' +
         '<div><b>' + fmt(t.p) + ' g</b><span>Protein / ' + fmt(s.protein) + '</span></div>' +
         '<div><b>' + fmt(t.c) + ' g</b><span>Carbs / ' + fmt(s.carbs) + '</span></div>' +
@@ -297,7 +465,30 @@
       '<div class="list">' + rows + '</div>';
   }
 
+  function dayState(r) {
+    if (!r || selectedDate > today()) return '';
+    var label = r.status === 'complete' ? 'Complete' : r.status === 'open' ? 'Open, not in trends yet' : 'Incomplete, not in trends';
+    var btn = r.status === 'complete'
+      ? '<button data-status="' + (selectedDate === today() ? 'open' : 'incomplete') + '">Reopen</button>'
+      : '<button data-status="complete">Mark complete</button>';
+    var pasted = r.source === 'import'
+      ? '<div class="daystate"><span>Pasted record' + (state.entries.some(function (e) { return e.date === selectedDate; }) ? ', replaces logged meals' : '') +
+        '</span><button data-remove="1">Remove</button></div>'
+      : '';
+    return '<div class="daystate"><span>' + label + '</span>' + btn + '</div>' + pasted;
+  }
+
   el.dash.addEventListener('click', function (e) {
+    var st = e.target.closest('[data-status]');
+    if (st) { setStatus(selectedDate, st.dataset.status); renderDash(); return; }
+    if (e.target.closest('[data-remove]')) {
+      if (confirm('Remove the pasted record for ' + dateLabel(selectedDate) + '?')) {
+        delete state.days[selectedDate];
+        persist();
+        renderDash();
+      }
+      return;
+    }
     var step = e.target.closest('[data-step]');
     if (step) { selectedDate = addDays(selectedDate, +step.dataset.step); renderDash(); return; }
     var day = e.target.closest('[data-date]');
@@ -378,22 +569,275 @@
 
   function renderSettings() {
     var s = state.settings;
+    if (!state.setup) { state.setup = true; persist(); }
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* unknown */ }
     el.settings.innerHTML =
-      settingRow('max', 'Max per day', fmt(s.max)) +
+      settingRow('max', 'Calories per day', fmt(s.max)) +
       settingRow('warnAt', 'Warn at', s.warnAt + '%') +
-      settingRow('protein', 'Protein', s.protein + ' g') +
+      settingRow('protein', 'Protein (minimum)', s.protein + ' g') +
       settingRow('carbs', 'Carbs', s.carbs + ' g') +
-      settingRow('fat', 'Fat', s.fat + ' g');
+      settingRow('fat', 'Fat', s.fat + ' g') +
+      settingRow('maint', 'Maintenance', s.maint ? fmt(s.maint) : 'Off') +
+      '<div class="set"><div>Time zone</div><div class="muted">' + esc(tz || 'Device time') + '</div></div>' +
+      '<div class="set"><div>Daily records</div><button class="pill" data-export="1">Export CSV</button></div>';
   }
 
   el.settings.addEventListener('click', function (e) {
+    if (e.target.closest('[data-export]')) { exportCsv(); return; }
     var b = e.target.closest('[data-key]');
     if (!b) return;
     var k = b.dataset.key;
     var v = state.settings[k] + (+b.dataset.dir) * STEP[k];
+    // Maintenance starts from the calorie target when turned on.
+    if (k === 'maint' && state.settings.maint === 0 && +b.dataset.dir > 0) v = state.settings.max;
+    if (k === 'maint' && v > 0 && v < MIN.max) v = 0;
     state.settings[k] = Math.min(MAX[k], Math.max(MIN[k], v));
     persist();
     renderSettings();
+  });
+
+  /* ---------- trends ---------- */
+
+  function chips(attr, items, active) {
+    return '<div class="chips">' + items.map(function (x) {
+      return '<button data-' + attr + '="' + x[0] + '" class="chip' + (x[0] === active || x[2] ? ' on' : '') + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function sec(title, body) {
+    return '<section class="sec"><h2>' + title + '</h2>' + body + '</section>';
+  }
+
+  function barColor(k, v) {
+    var s = state.settings;
+    if (k === 'kcal') return S.CATS[S.category(v, s.max)].color;
+    if (k === 'p') return v >= s.protein ? MC.p : MC.kcal;
+    if (k === 'c') return MC.c;
+    return FAT_CHART;
+  }
+
+  function niceMax(v) {
+    if (v <= 0) return 10;
+    var m = Math.pow(10, Math.floor(Math.log10(v)));
+    var steps = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    for (var i = 0; i < steps.length; i++) if (steps[i] * m >= v) return steps[i] * m;
+    return 10 * m;
+  }
+
+  function axisNum(v) { return v >= 1000 ? (Math.round(v / 100) / 10) + 'k' : String(Math.round(v)); }
+
+  function linePath(pts) {
+    var d = '', pen = false;
+    pts.forEach(function (p) {
+      if (p == null) { pen = false; return; }
+      d += (pen ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+      pen = true;
+    });
+    return d;
+  }
+
+  function chart(k, per, recs, sum, W) {
+    var H = 180, L = 34, R = 6, T = 14, B = 22;
+    var pw = W - L - R, ph = H - T - B;
+    var days = per.days, n = days.length, slot = pw / n;
+    var bw = Math.max(1, Math.min(slot * 0.72, 30));
+    var target = sum.target[k];
+    var vals = days.map(function (d) { var r = recs[d]; return r && r.status === 'complete' ? r[k] : null; });
+    var lines = [[7, 'ma7']];
+    if (trend.ma14) lines.push([14, 'ma14']);
+    if (trend.ma30) lines.push([30, 'ma30']);
+    var mas = lines.map(function (l) { return days.map(function (d) { return S.movingAvg(recs, d, l[0], k); }); });
+    var peak = target;
+    vals.concat.apply(vals, mas).forEach(function (v) { if (v != null && v > peak) peak = v; });
+    var yMax = niceMax(peak * 1.08);
+    var y = function (v) { return T + ph - v / yMax * ph; };
+    var x = function (i) { return L + i * slot + slot / 2; };
+
+    var g = '';
+    [0, yMax / 2, yMax].forEach(function (v) {
+      g += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>' +
+        '<text class="ax" x="' + (L - 5) + '" y="' + (y(v) + 3) + '" text-anchor="end">' + axisNum(v) + '</text>';
+    });
+    vals.forEach(function (v, i) {
+      if (v == null) {
+        if (per.first && days[i] >= per.first) {
+          g += '<rect x="' + (x(i) - bw / 2) + '" y="' + (y(0) - 2) + '" width="' + bw + '" height="2" fill="' + S.MISSING + '"><title>' + days[i] + ': missing</title></rect>';
+        }
+        return;
+      }
+      var top = y(v);
+      g += '<rect x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0.5, y(0) - top).toFixed(1) +
+        '" rx="' + Math.min(3, bw / 4) + '" fill="' + barColor(k, v) + '"><title>' + days[i] + ': ' + fmt(v) + UNIT[k] + '</title></rect>';
+      if (slot >= 24) g += '<text class="val" x="' + x(i) + '" y="' + (top - 3) + '" text-anchor="middle">' + Math.round(v) + '</text>';
+    });
+    g += '<line class="tgt" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(target) + '" y2="' + y(target) + '"/>';
+    mas.forEach(function (arr, li) {
+      g += '<path class="ma ' + lines[li][1] + '" d="' + linePath(arr.map(function (v, i) { return v == null ? null : [x(i), y(v)]; })) + '"/>';
+    });
+    var step = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / 46))));
+    for (var i = n - 1; i >= 0; i -= step) {
+      g += '<text class="ax" x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(shortDate(days[i])) + '</text>';
+    }
+
+    var last = function (arr) { for (var j = arr.length - 1; j >= 0; j--) if (arr[j] != null) return arr[j]; return null; };
+    var stats = ['Avg ' + (sum.n ? fmt(sum.avg[k]) : '—')].concat(lines.map(function (l, li) {
+      var v = last(mas[li]);
+      return l[0] + 'D ' + (v == null ? '—' : fmt(v));
+    }));
+    var swatch = k === 'kcal' ? S.CATS[1].color : k === 'p' ? MC.p : k === 'c' ? MC.c : FAT_CHART;
+    var legend = '<div class="legend">' +
+      '<span><i class="sw" style="background:' + swatch + '"></i>Daily' + (k === 'p' ? ' (grey below min)' : k === 'kcal' ? ' (by category)' : '') + '</span>' +
+      '<span><i class="ln tgt"></i>Target ' + fmt(target) + '</span>' +
+      lines.map(function (l) { return '<span><i class="ln ' + l[1] + '"></i>' + l[0] + 'D avg</span>'; }).join('') + '</div>';
+    return '<div class="chart"><div class="chead"><b>' + LABEL[k] + '</b><span>' + stats.join(' · ') + UNIT[k] + '</span></div>' +
+      '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + LABEL[k] + ' per day">' + g + '</svg>' +
+      legend + '</div>';
+  }
+
+  function calendar(recs, per) {
+    var s = state.settings, t = today();
+    var first = S.toDate(trend.month + '-01');
+    var offset = (first.getDay() + 6) % 7;
+    var dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    var cells = '';
+    for (var i = 0; i < offset; i++) cells += '<span></span>';
+    for (var dd = 1; dd <= dim; dd++) {
+      var d = trend.month + '-' + (dd < 10 ? '0' : '') + dd;
+      var r = recs[d];
+      var neutral = d > t || !per.first || d < per.first;
+      var color = '', kc = '', ck = '';
+      if (!neutral) {
+        if (r && r.status === 'complete') {
+          color = S.CATS[S.category(r.kcal, s.max)].color;
+          if (r.p >= s.protein) ck = '<span class="ck">✓</span>';
+        } else color = S.MISSING;
+        if (r) kc = '<span class="kc">' + Math.round(r.kcal) + '</span>';
+      }
+      cells += '<button class="tile' + (neutral ? ' neutral' : '') + (d === trend.sel ? ' sel' : '') + '" data-day="' + d + '"' +
+        (color ? ' style="--c:' + color + '"' : '') + '><span class="dn">' + dd + '</span>' + kc + ck + '</button>';
+    }
+    var title = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    var legend = '<div class="legend">' + S.CATS.map(function (c) {
+      return '<span><i class="sw" style="background:' + c.color + '"></i>' + c.label + ' ' + c.range + '</span>';
+    }).join('') + '<span><i class="sw" style="background:' + S.MISSING + '"></i>Missing or incomplete</span>' +
+      '<span><b class="ck">✓</b> Protein minimum met</span></div>';
+    return '<div class="calnav"><button data-cal="-1" aria-label="Previous month">‹</button><span>' + title + '</span>' +
+      '<button data-cal="1" aria-label="Next month">›</button></div>' +
+      '<div class="cal">' + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(function (w) { return '<span class="wd">' + w + '</span>'; }).join('') + cells + '</div>' +
+      legend + dayDetail(recs);
+  }
+
+  function dayDetail(recs) {
+    if (!trend.sel) return '';
+    var d = trend.sel, r = recs[d], tg = targets();
+    var status = !r ? (d > today() ? 'Future' : 'No record') : r.status === 'complete' ? 'Complete' : r.status === 'open' ? 'Open' : 'Incomplete';
+    var rows = r ? S.METRICS.map(function (k) {
+      return '<div class="drow"><span><i class="dot" style="background:' + MC[k] + '"></i>' + LABEL[k] + '</span>' +
+        '<b>' + fmt(r[k]) + ' / ' + fmt(tg[k]) + UNIT[k] + '</b><span class="muted">' + signed(r[k] - tg[k]) + '</span></div>';
+    }).join('') : '';
+    return '<div class="detail"><div class="dhead"><b>' + esc(dateLabel(d)) + '</b><span class="muted">' + status + '</span></div>' + rows +
+      (d <= today() ? '<button class="pill" data-open="' + d + '">Open day</button>' : '') + '</div>';
+  }
+
+  function diffs(sum) {
+    var rows = [
+      ['kcal', 'Calories, daily avg', sum.diff.kcal, ' kcal', sum.diffPct.kcal],
+      ['kcal', 'Calories, cumulative', sum.cumDiff, ' kcal', sum.cumDiffPct],
+      ['p', 'Protein, daily avg', sum.diff.p, ' g', sum.diffPct.p],
+      ['c', 'Carbs, daily avg', sum.diff.c, ' g', sum.diffPct.c],
+      ['f', 'Fat, daily avg', sum.diff.f, ' g', sum.diffPct.f]
+    ];
+    return rows.map(function (x) {
+      return '<div class="drow"><span><i class="dot" style="background:' + MC[x[0]] + '"></i>' + x[1] + '</span>' +
+        '<b>' + signed(x[2], x[3]) + '</b><span class="muted">' + signedPct(x[4]) + '</span></div>';
+    }).join('');
+  }
+
+  function distribution(sum) {
+    var bar = '<div class="stack">' + S.CATS.map(function (c, i) {
+      return sum.cats[i] ? '<i style="flex:' + sum.cats[i] + ';background:' + c.color + '"></i>' : '';
+    }).join('') + '</div>';
+    return bar + S.CATS.map(function (c, i) {
+      return '<div class="drow"><span><i class="dot" style="background:' + c.color + '"></i>' + c.label + ' <span class="muted">' + c.range + '</span></span>' +
+        '<b>' + sum.cats[i] + ' d</b><span class="muted">' + (sum.n ? (sum.cats[i] / sum.n * 100).toFixed(1) : '0.0') + '%</span></div>';
+    }).join('');
+  }
+
+  function table(recs, per, sum) {
+    var cell = function (k, v) { return '<td><i class="dot" style="background:' + barColor(k, v) + '"></i>' + fmt(v) + '</td>'; };
+    var body = per.days.filter(function (d) { return per.first && d >= per.first; }).map(function (d) {
+      var r = recs[d];
+      if (r && r.status === 'complete') {
+        return '<tr><th>' + esc(shortDate(d)) + '</th>' + S.METRICS.map(function (k) { return cell(k, r[k]); }).join('') + '</tr>';
+      }
+      var why = !r ? 'Missing' : r.status === 'open' ? 'Open' : 'Incomplete';
+      return '<tr class="miss"><th>' + esc(shortDate(d)) + '</th><td colspan="4">' + why + '</td></tr>';
+    }).join('');
+    var foot = sum.n ? [
+      ['Average', S.METRICS.map(function (k) { return '<td>' + fmt(sum.avg[k]) + '</td>'; })],
+      ['Target', S.METRICS.map(function (k) { return '<td>' + fmt(sum.target[k]) + '</td>'; })],
+      ['Difference', S.METRICS.map(function (k) { return '<td>' + signed(sum.diff[k]) + '</td>'; })],
+      ['% of target', S.METRICS.map(function (k) { return '<td>' + Math.round(sum.pct[k]) + '%</td>'; })]
+    ].map(function (r) { return '<tr><th>' + r[0] + '</th>' + r[1].join('') + '</tr>'; }).join('') : '';
+    return '<table class="tbl"><thead><tr><th>Date</th><th>kcal</th><th>P</th><th>C</th><th>F</th></tr></thead>' +
+      '<tbody>' + (body || '<tr class="miss"><td colspan="5">No records</td></tr>') + '</tbody><tfoot>' + foot + '</tfoot></table>';
+  }
+
+  function renderTrends() {
+    var t = today(), s = state.settings;
+    var recs = allRecords();
+    var per = S.period(recs, t, trend.n);
+    var sum = S.summary(per.done, s);
+    var W = Math.max(260, (el.trends.clientWidth || 382) - 48);
+    var shownStart = per.first && per.start < per.first ? per.first : per.start;
+    var html = chips('n', PERIODS, trend.n) +
+      '<div class="range">' + esc(shortDate(shownStart)) + ' – ' + esc(shortDate(t)) + ' · ' + sum.n + ' completed day' + (sum.n === 1 ? '' : 's') + '</div>';
+    if (!per.first) {
+      el.trends.innerHTML = html + '<div class="empty">No records yet. Log meals or paste daily records in Chat.</div>';
+      return;
+    }
+    var none = '<div class="empty">No completed days in this period.</div>';
+    html += sec('Average daily intake', sum.n ? S.METRICS.map(function (k) { return meter(k, sum.avg[k], sum.target[k]); }).join('') : none);
+    if (s.maint > 0 && sum.n) {
+      var card = function (label, v, unit) {
+        var r = Math.round(v);
+        return '<div class="stat"><span>' + label + ' ' + (r < 0 ? 'surplus' : 'deficit') + '</span><b>' + fmt(Math.abs(r)) + '</b><small>' + unit + '</small></div>';
+      };
+      html += sec('Estimated calorie deficit', '<div class="stats">' + card('Daily', sum.deficit, 'kcal / day vs ' + fmt(s.maint)) +
+        card('Cumulative', sum.cumDeficit, 'kcal over ' + sum.n + ' days') + '</div>');
+    }
+    html += sec('Calorie calendar', calendar(recs, per));
+    var metrics = trend.metric === 'all' ? S.METRICS : [trend.metric];
+    html += sec('Daily charts',
+      chips('metric', [['all', 'All'], ['kcal', 'Calories'], ['p', 'Protein'], ['c', 'Carbs'], ['f', 'Fat']], trend.metric) +
+      '<div class="chips"><button class="chip on" disabled>7D</button>' +
+      '<button class="chip' + (trend.ma14 ? ' on' : '') + '" data-ma="ma14">+14D</button>' +
+      '<button class="chip' + (trend.ma30 ? ' on' : '') + '" data-ma="ma30">+30D</button></div>' +
+      metrics.map(function (k) { return chart(k, per, recs, sum, W); }).join(''));
+    html += sec('Target differences', sum.n ? diffs(sum) : none);
+    html += sec('Calorie distribution', sum.n ? distribution(sum) : none);
+    html += sec('Daily records', table(recs, per, sum));
+    el.trends.innerHTML = html;
+  }
+
+  el.trends.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    var d = b.dataset;
+    if (d.n != null) trend.n = +d.n;
+    else if (d.metric) trend.metric = d.metric;
+    else if (d.ma) trend[d.ma] = !trend[d.ma];
+    else if (d.cal) {
+      var m = S.toDate(trend.month + '-01');
+      m.setMonth(m.getMonth() + +d.cal);
+      trend.month = ymd(m).slice(0, 7);
+    } else if (d.day) trend.sel = trend.sel === d.day ? null : d.day;
+    else if (d.open) { selectedDate = d.open; location.hash = '#dash'; return; }
+    else return;
+    var y = el.viewTrends.scrollTop;
+    renderTrends();
+    el.viewTrends.scrollTop = y;
   });
 
   /* ---------- routing ---------- */
@@ -403,6 +847,7 @@
     if (!TITLES[name]) name = 'chat';
     el.viewChat.hidden = name !== 'chat';
     el.viewDash.hidden = name !== 'dash';
+    el.viewTrends.hidden = name !== 'trends';
     el.viewSettings.hidden = name !== 'settings';
     el.fab.hidden = name !== 'dash';
     el.gear.hidden = name === 'settings';
@@ -412,10 +857,25 @@
     });
     if (name === 'chat') { el.title.textContent = 'Chat'; renderChat(); }
     if (name === 'dash') renderDash();
+    if (name === 'trends') { el.title.textContent = 'Trends'; renderTrends(); }
     if (name === 'settings') { el.title.textContent = 'Settings'; renderSettings(); }
   }
 
   window.addEventListener('hashchange', route);
+  // Charts are drawn to the screen width; redraw only when the width changes
+  // (scrolling on phones resizes the height as toolbars hide).
+  var resizeT, lastW = window.innerWidth;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      if (el.viewTrends.hidden) return;
+      var y = el.viewTrends.scrollTop;
+      renderTrends();
+      el.viewTrends.scrollTop = y;
+    }, 150);
+  });
 
   route();
 

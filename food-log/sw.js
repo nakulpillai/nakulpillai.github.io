@@ -1,10 +1,11 @@
-const CACHE = 'foodlog-v3';
+const CACHE = 'foodlog-v4';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './foods.js',
   './parse.js',
+  './stats.js',
   './app.js',
   './manifest.webmanifest',
   './icon.svg'
