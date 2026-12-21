@@ -3,6 +3,7 @@
 
   var P = window.FoodParse;
   var S = window.FoodStats;
+  var TG = window.FoodTargets;
   var KEY = 'foodlog.v1';
   var DEFAULTS = {
     settings: { max: 2000, warnAt: 90, protein: 120, carbs: 230, fat: 65, maint: 0 },
@@ -10,12 +11,16 @@
     chat: [],
     days: {},
     status: {},
-    setup: false
+    setup: false,
+    profile: {
+      units: 'metric', sex: 'male', age: '', h1: '', h2: '', w: '', gw: '', bf: '',
+      goal: 'lose', activity: 'moderate', training: '3-4', style: 'resistance', pace: 'moderate'
+    }
   };
   var STEP = { max: 50, warnAt: 5, protein: 5, carbs: 5, fat: 5, maint: 50 };
   var MIN = { max: 500, warnAt: 50, protein: 0, carbs: 0, fat: 0, maint: 0 };
   var MAX = { max: 6000, warnAt: 100, protein: 400, carbs: 600, fat: 200, maint: 6000 };
-  var TITLES = { chat: 'Chat', dash: 'Today', trends: 'Trends', settings: 'Settings' };
+  var TITLES = { chat: 'Chat', dash: 'Today', trends: 'Trends', settings: 'Settings', assess: 'Targets' };
   var LABEL = { kcal: 'Calories', p: 'Protein', c: 'Carbs', f: 'Fat' };
   var SHORT = { kcal: 'kcal', p: 'P', c: 'C', f: 'F' };
   var UNIT = { kcal: ' kcal', p: ' g', c: ' g', f: ' g' };
@@ -38,6 +43,7 @@
   var el = {
     title: $('title'), gear: $('gear'), back: $('back'),
     viewChat: $('view-chat'), viewDash: $('view-dash'), viewTrends: $('view-trends'), viewSettings: $('view-settings'),
+    viewAssess: $('view-assess'), assess: $('assess-body'),
     trends: $('trends-body'),
     messages: $('messages'), composer: $('composer'), text: $('text'), mic: $('mic'), photo: $('photo'),
     dash: $('dash-body'), fab: $('fab'), settings: $('settings-body'),
@@ -99,7 +105,8 @@
           chat: s.chat || [],
           days: s.days || {},
           status: s.status || {},
-          setup: !!s.setup
+          setup: !!s.setup,
+          profile: Object.assign({}, DEFAULTS.profile, s.profile)
         };
       }
     } catch (e) { /* fall through to defaults */ }
@@ -159,7 +166,7 @@
   function renderChat() {
     var setup = state.setup ? '' :
       '<div class="b bot">Before tracking, set your daily targets: calories, protein, carbs, fat, and maintenance calories (optional).' +
-      '<a class="pill" href="#settings">Set targets</a></div>';
+      '<div class="pills"><a class="pill" href="#assess">Calculate targets</a><a class="pill" href="#settings">Set targets</a></div></div>';
     if (!state.chat.length) {
       el.messages.innerHTML = setup + '<div class="b bot">Type what you ate, e.g. 3 eggs and toast, or add calories: Chicken bowl 620 kcal.' +
         ' Paste daily records as Date kcal P C F Status, e.g. 2026-12-18 2350 180 250 70 Complete. Say dashboard for trends.</div>';
@@ -580,6 +587,7 @@
       settingRow('fat', 'Fat', s.fat + ' g') +
       settingRow('maint', 'Maintenance', s.maint ? fmt(s.maint) : 'Off') +
       '<div class="set"><div>Time zone</div><div class="muted">' + esc(tz || 'Device time') + '</div></div>' +
+      '<div class="set"><div>Suggested targets</div><a class="pill" href="#assess">Calculate</a></div>' +
       '<div class="set"><div>Daily records</div><button class="pill" data-export="1">Export CSV</button></div>';
   }
 
@@ -840,6 +848,114 @@
     el.viewTrends.scrollTop = y;
   });
 
+  /* ---------- target assessment ---------- */
+
+  var ASSESS_OPTS = {
+    sex: [['male', 'Male'], ['female', 'Female']],
+    goal: [['lose', 'Lose fat, keep muscle'], ['maintain', 'Maintain'], ['gain', 'Build muscle']],
+    activity: [['sedentary', 'Sedentary'], ['light', 'Lightly active'], ['moderate', 'Moderately active'], ['very', 'Very active']],
+    training: [['0', 'None'], ['1-2', '1–2 days'], ['3-4', '3–4 days'], ['5+', '5+ days']],
+    style: [['resistance', 'Resistance'], ['mixed', 'Mixed'], ['cardio', 'Cardio'], ['none', 'None']],
+    pace: [['gentle', 'Gentle'], ['moderate', 'Moderate'], ['aggressive', 'Aggressive']],
+    units: [['metric', 'kg, cm'], ['imperial', 'lb, ft in']]
+  };
+
+  function profileMetric(pr) {
+    var imp = pr.units === 'imperial';
+    return {
+      sex: pr.sex, age: +pr.age, goal: pr.goal, activity: pr.activity, training: pr.training,
+      style: pr.style, pace: pr.pace, bodyFat: +pr.bf || 0,
+      heightCm: imp ? ((+pr.h1 || 0) * 12 + (+pr.h2 || 0)) * 2.54 : +pr.h1,
+      weightKg: imp ? +pr.w * 0.45359237 : +pr.w,
+      goalKg: imp ? +pr.gw * 0.45359237 : +pr.gw
+    };
+  }
+
+  function assessResult() {
+    var res = TG.suggest(profileMetric(state.profile));
+    if (res.error) return '<div class="empty">' + res.error + '</div>';
+    var imp = state.profile.units === 'imperial';
+    var wk = imp ? res.weeklyKg / 0.45359237 : res.weeklyKg;
+    var rate = res.weeklyKg === 0 ? 'Maintain weight' :
+      'About ' + (wk > 0 ? '+' : '−') + Math.abs(Math.round(wk * 10) / 10).toFixed(1) + (imp ? ' lb' : ' kg') + ' a week';
+    var s = state.settings;
+    var row = function (label, val, cur, unit) {
+      return '<div class="drow"><span>' + label + '</span><b>' + fmt(val) + unit + '</b><span class="muted">now ' + (cur ? fmt(cur) + unit : 'Off') + '</span></div>';
+    };
+    return '<div class="detail">' +
+      row('Calories', res.kcal, s.max, ' kcal') +
+      row('Protein (min)', res.protein, s.protein, ' g') +
+      row('Carbs', res.carbs, s.carbs, ' g') +
+      row('Fat', res.fat, s.fat, ' g') +
+      row('Maintenance', res.maint, s.maint, ' kcal') +
+      '<div class="note">' + rate + '. Resting ' + fmt(res.bmr) + ' kcal (' + res.method + '). Estimates: adjust after 2–3 weeks of records.</div>' +
+      '<button class="pill primary" data-apply="1">Use these targets</button></div>';
+  }
+
+  function renderAssess() {
+    var pr = state.profile, imp = pr.units === 'imperial';
+    var sel = function (k, label) {
+      return '<label>' + label + '<select data-f="' + k + '">' + ASSESS_OPTS[k].map(function (o) {
+        return '<option value="' + o[0] + '"' + (pr[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select></label>';
+    };
+    var num = function (k, label, ph) {
+      return '<label>' + label + '<input data-f="' + k + '" type="number" inputmode="decimal" min="0" value="' + esc(pr[k]) + '" placeholder="' + (ph || '') + '"></label>';
+    };
+    el.assess.innerHTML = '<div class="form">' +
+      '<div class="row2">' + sel('units', 'Units') + sel('sex', 'Sex') + '</div>' +
+      '<div class="row2">' + num('age', 'Age') +
+        (imp ? num('h1', 'Height ft') + num('h2', 'in') : num('h1', 'Height cm')) + '</div>' +
+      '<div class="row2">' + num('w', 'Weight ' + (imp ? 'lb' : 'kg')) + num('gw', 'Goal ' + (imp ? 'lb' : 'kg')) + num('bf', 'Body fat %', 'optional') + '</div>' +
+      sel('goal', 'Goal') +
+      '<div class="row2">' + sel('activity', 'Daily activity') + sel('training', 'Training') + '</div>' +
+      '<div class="row2">' + sel('style', 'Training style') + sel('pace', 'Pace') + '</div>' +
+      '</div><div id="assess-result">' + assessResult() + '</div>';
+  }
+
+  function onAssessInput(e) {
+    var f = e.target.dataset && e.target.dataset.f;
+    if (!f) return;
+    var pr = state.profile;
+    if (f === 'units' && e.target.value !== pr.units) {
+      // Convert what is already typed so switching units keeps the numbers.
+      var m = profileMetric(pr), toImp = e.target.value === 'imperial', r1 = function (n) { return n ? String(Math.round(n * 10) / 10) : ''; };
+      if (toImp) {
+        var inch = m.heightCm / 2.54;
+        pr.h1 = m.heightCm ? String(Math.floor(inch / 12)) : ''; pr.h2 = m.heightCm ? String(Math.round(inch % 12)) : '';
+        pr.w = r1(m.weightKg / 0.45359237); pr.gw = r1(m.goalKg / 0.45359237);
+      } else {
+        pr.h1 = r1(m.heightCm); pr.h2 = ''; pr.w = r1(m.weightKg); pr.gw = r1(m.goalKg);
+      }
+      pr.units = e.target.value;
+      persist();
+      renderAssess();
+      return;
+    }
+    pr[f] = e.target.value;
+    persist();
+    $('assess-result').innerHTML = assessResult();
+  }
+  el.assess.addEventListener('input', onAssessInput);
+  el.assess.addEventListener('change', onAssessInput);
+
+  el.assess.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-apply]')) return;
+    var res = TG.suggest(profileMetric(state.profile));
+    if (res.error) return;
+    var s = state.settings;
+    var clamp = function (k, v) { return Math.min(MAX[k], Math.max(MIN[k], v)); };
+    s.max = clamp('max', res.kcal);
+    s.protein = clamp('protein', res.protein);
+    s.carbs = clamp('carbs', res.carbs);
+    s.fat = clamp('fat', res.fat);
+    s.maint = clamp('maint', res.maint);
+    state.setup = true;
+    persist();
+    say('bot', 'Targets set: ' + fmt(s.max) + ' kcal / P ' + s.protein + ' g / C ' + s.carbs + ' g / F ' + s.fat + ' g. Maintenance ' + fmt(s.maint) + ' kcal.');
+    location.hash = '#settings';
+  });
+
   /* ---------- routing ---------- */
 
   function route() {
@@ -849,9 +965,11 @@
     el.viewDash.hidden = name !== 'dash';
     el.viewTrends.hidden = name !== 'trends';
     el.viewSettings.hidden = name !== 'settings';
+    el.viewAssess.hidden = name !== 'assess';
     el.fab.hidden = name !== 'dash';
-    el.gear.hidden = name === 'settings';
-    el.back.hidden = name !== 'settings';
+    el.gear.hidden = name === 'settings' || name === 'assess';
+    el.back.hidden = name !== 'settings' && name !== 'assess';
+    el.back.setAttribute('href', name === 'assess' ? '#settings' : '#chat');
     document.querySelectorAll('.tab').forEach(function (a) {
       a.classList.toggle('active', a.dataset.tab === name);
     });
@@ -859,6 +977,7 @@
     if (name === 'dash') renderDash();
     if (name === 'trends') { el.title.textContent = 'Trends'; renderTrends(); }
     if (name === 'settings') { el.title.textContent = 'Settings'; renderSettings(); }
+    if (name === 'assess') { el.title.textContent = 'Targets'; renderAssess(); }
   }
 
   window.addEventListener('hashchange', route);

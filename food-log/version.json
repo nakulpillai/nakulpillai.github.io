@@ -1,10 +1,15 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Food Log",
   "description": "Log meals by chatting, paste daily records and see nutrition trends",
   "icon": "icon.svg",
   "updated": "2026-12-21",
   "changelog": [
+    {
+      "version": "1.2.0",
+      "date": "2026-12-21",
+      "notes": "Target calculator \u2014 answer a short assessment (age, sex, height, weight, goal, body fat, activity, training, pace) to get suggested calories, protein, carbs, fat and maintenance. Nothing changes until you tap Use these targets."
+    },
     {
       "version": "1.1.0",
       "date": "2026-12-21",
