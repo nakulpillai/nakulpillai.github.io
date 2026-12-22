@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]+-\\d{4}-\\d{2}-\\d{2}-\\d+$",
+            "description": "<source key>-<date>-<position in issue>"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "main_idea",
+              "takeaways",
+              "action"
+            ],
+            "description": "main_idea: the biggest story of the issue. takeaways: key facts from one other story. action: something the reader can do, try or open."
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "AI & Agents",
+              "Robotics & Hardware",
+              "Science & Bio",
+              "Business & Markets",
+              "Ideas & Planning",
+              "Tutorials & Prompts"
+            ]
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One plain claim, 12 words or fewer."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "description": "1 to 3 short sentences in simple English."
+          },
+          "points": {
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Key facts, or steps in order on an action card."
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A prompt the reader can copy into an AI tool, or null."
+          },
+          "links": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "label",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "badge": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2
+              }
+            },
+            "required": [
+              "name",
+              "badge"
+            ],
+            "additionalProperties": false
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Day the issue was sent, US Eastern time."
+          },
+          "issueTitle": {
+            "type": "string",
+            "minLength": 1
+          },
+          "originalUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Public web version, or a Gmail link that opens only for its owner."
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "topic",
+          "headline",
+          "summary",
+          "points",
+          "prompt",
+          "links",
+          "source",
+          "date",
+          "issueTitle",
+          "originalUrl"
+        ],
+        "additionalProperties": false,
+        "title": "BriefSwipe card"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "cards"
+  ],
+  "additionalProperties": false,
+  "title": "BriefSwipe cards.json"
+}

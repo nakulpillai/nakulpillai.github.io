@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BriefSwipe</title>
+<meta name="description" content="Newsletters as short, simple cards you can swipe.">
+<meta name="theme-color" content="#0d0d0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>BriefSwipe</h1>
+    <span id="position" class="muted" aria-live="off"></span>
+    <button id="unread-toggle" class="pill" aria-pressed="false">Unread <b id="unread-count"></b></button>
+    <button id="open-browse" class="pill">All cards</button>
+    <button id="open-saved" class="pill">Saved <b id="saved-count"></b></button>
+  </div>
+  <nav id="topics" aria-label="Topics"></nav>
+  <div class="track"><div id="progress"></div></div>
+</header>
+
+<main id="feed" tabindex="-1" aria-label="Cards"></main>
+
+<div id="arrows">
+  <button id="prev" aria-label="Previous card">↑</button>
+  <button id="next" aria-label="Next card">↓</button>
+</div>
+
+<dialog id="list-dialog" aria-labelledby="list-title">
+  <div class="dialog-head">
+    <h2 id="list-title"></h2>
+    <button id="close-list" class="pill">Close</button>
+  </div>
+  <div id="list"></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

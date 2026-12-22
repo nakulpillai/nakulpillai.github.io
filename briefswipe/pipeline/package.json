@@ -1,0 +1,19 @@
+{
+  "name": "briefswipe-pipeline",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "summarize": "node summarize.mjs",
+    "validate": "node validate.mjs",
+    "schema": "node schema.mjs --write",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "postal-mime": "^4.3.0",
+    "zod": "^4.6.7"
+  }
+}
