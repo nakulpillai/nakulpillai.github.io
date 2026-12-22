@@ -1,0 +1,328 @@
+{
+ "https://blog.eladgil.com/p/ai-10x-in-2027": {
+  "title": "AI 10X in 2027",
+  "by": "Elad Gil · Dec 17, 2026",
+  "summary": "Elad Gil thinks 2027 will be an even bigger year for AI than this one. Gil says many of these guesses will be wrong.",
+  "points": [
+   "AI skill grows very fast. News about it, and real use of it, grow slowly.",
+   "AI labs are about 6 months ahead of other Bay Area AI companies. The rest of the world is more than a year behind them.",
+   "About 99% of people will use chatbots. About 1% will build with AI and pull far ahead.",
+   "Companies will need to change how teams work. Groups of AI agents will act like whole departments.",
+   "Cyber attacks will grow, because old software was not built to be safe. Defense will need AI agents too.",
+   "More fields may suddenly change, as math did. Gil names biology, physics, materials and robotics.",
+   "Tip for founders: if your startup does not grow fast, stop and try something else.",
+   "Gil is hopeful. AI could help cure many diseases fairly soon."
+  ],
+  "summarized": true
+ },
+ "https://hue.run": {
+  "title": "Hue: practice worlds for AI agents",
+  "by": "hue.run",
+  "summary": "Hue lets teams test an AI agent in a fake but realistic workplace before it does real work.",
+  "points": [
+   "Describe a company, and Hue fills it with fake data. One example makes Gmail, Notion and Slack for a 15-person startup.",
+   "Connect your agent, give it a task, and see what it changed.",
+   "Score each run and compare versions of your agent.",
+   "Each run gets its own world, which you can reset.",
+   "You can also rebuild a world from records of past agent work.",
+   "It is made for teams that build AI agents. The page does not show a price."
+  ],
+  "summarized": true
+ },
+ "https://www.morgen.so/mcp": {
+  "title": "Morgen: plan your day by asking Claude or ChatGPT",
+  "by": "morgen.so",
+  "summary": "Morgen connects your calendars and tasks to an AI app. You can then plan your day by chatting.",
+  "points": [
+   "It can read and change your calendars and your Morgen tasks.",
+   "It can read tasks from apps like Todoist and Linear, but not change them.",
+   "It can look up travel times with Google Maps.",
+   "It works with Claude, ChatGPT and Cursor.",
+   "You approve each app, and you can cut one off at any time.",
+   "You need a Morgen account. New accounts get a 14-day free trial."
+  ],
+  "summarized": true
+ },
+ "https://promptsarchive.superhuman.ai/p/build-my-stakeholder-plan-for-the-week": {
+  "title": "Plan who to talk to this week",
+  "by": "Superhuman Prompt Archive",
+  "summary": "This prompt makes a Monday to Friday plan of who needs an update, a decision or a reminder from you.",
+  "points": [
+   "You fill in: your role, top goals, projects, key people, meetings and problems.",
+   "The AI ranks people by how much they affect your week.",
+   "You get: a daily contact plan, decisions to chase, and messages to send.",
+   "It also lists people you should leave alone.",
+   "Open the website to copy the full prompt."
+  ],
+  "summarized": true
+ },
+ "https://www.pi.website/blog/pi1": {
+  "title": "Pi 1",
+  "by": "Physical Intelligence",
+  "summary": "There is no short version of this page. The site blocks automatic reading.",
+  "points": [],
+  "summarized": false
+ },
+ "https://paulgraham.com/writes.html": {
+  "title": "Writes and Write-Nots",
+  "by": "Paul Graham · October 2024",
+  "summary": "Paul Graham thinks that in a couple of decades, few people will be able to write. That matters because writing is a way of thinking.",
+  "points": [
+   "Writing well is hard, because it needs clear thinking.",
+   "Many jobs ask for writing, so people used to have to learn it.",
+   "Now AI can do it for them, at school and at work. Most of the pressure to learn is gone.",
+   "The middle group will disappear. There will be good writers, and people who cannot write.",
+   "Losing some old skills is fine. This one is different, because some thinking only happens when you write.",
+   "It is like strength. Work once made people strong. Now you must choose to exercise.",
+   "Graham expects the same for clear thinking. Only people who choose to work at it will have it."
+  ],
+  "summarized": true
+ },
+ "https://tim.blog/2026/12/17/rhonda-patrick-brain-health/": {
+  "title": "The Brain Health Episode with Rhonda Patrick",
+  "by": "The Tim Ferriss Show #894 · Dec 17, 2026",
+  "summary": "Tim Ferriss and scientist Rhonda Patrick talk about ways they try to lower their risk of Alzheimer’s and Parkinson’s. The page has show notes and links to listen. This is what they discuss, not medical advice.",
+  "points": [
+   "Patrick says brain health is part of whole-body health, and many things add to Alzheimer’s.",
+   "Patrick calls exercise fundamental, because it affects every system in the body.",
+   "9:24: the shingles vaccine and dementia risk.",
+   "29:52: eight weeks of eating within 8 hours a day, and a blood sugar test.",
+   "46:31: why nonfat milk may raise Parkinson’s risk.",
+   "52:50: sleep drugs, sleep apnea and a mouth guard.",
+   "1:09:00: hard exercise and slowing Parkinson’s.",
+   "1:12:50: a multivitamin and brain aging.",
+   "2:10:51: a short live exercise break."
+  ],
+  "summarized": true
+ },
+ "https://www.anthropic.com/conjectures": {
+  "title": "Claude Conjectures",
+  "by": "Anthropic · Dec 17, 2026",
+  "summary": "Claude searched public biology data and found tens of thousands of possible discoveries. Anthropic shares several hundred of the best ones and offers up to $100 million in grants.",
+  "points": [
+   "A “conjecture” has strong evidence, but no experiment has confirmed it yet.",
+   "One idea: some genetic codes are read eight letters at a time, not three.",
+   "Another: a new group of smell genes may explain why sharks smell so well.",
+   "Other AI agents check each idea. Then a human scientist must agree it is worth testing.",
+   "Anthropic has early evidence for four of the ideas from its own lab.",
+   "Scientists can apply for a grant next to each idea. A project gets $120,000 in cash and $100,000 in Claude credits."
+  ],
+  "summarized": true
+ },
+ "https://claude.dev/blog/rethinking-claude-code-best-practices/": {
+  "title": "Rethinking Claude Code best practices",
+  "by": "Lydia Hallie, claude.dev · Dec 16, 2026",
+  "summary": "Good results now depend more on your setup than on your prompt. Claude can work alone for hours, so you need safety limits and checks.",
+  "points": [
+   "Cut old instructions. Keep only what Claude cannot see in your code. Try /doctor prompt-audit.",
+   "Let auto mode approve commands. In one test it blocked 89% of dangerous ones. People caught about 14%.",
+   "Add firm “deny” rules for anything you cannot undo, like deleting work or reading secret files.",
+   "Run commands in a sandbox. Run long jobs in the cloud, away from your own files.",
+   "Write tests first, and read them yourself. They tell Claude what “done” means.",
+   "Use a hook to run your checks each time Claude tries to stop.",
+   "Run the same checks on every pull request, and let a fresh Claude review it first.",
+   "Then give Claude bigger tasks. One main session can start the others."
+  ],
+  "summarized": true
+ },
+ "https://chaty2k.com/": {
+  "title": "ChatY2K",
+  "by": "General Reasoning",
+  "summary": "This chatbot thinks it is December 31, 1999. It learned only from text written before 2000.",
+  "points": [
+   "It can search only the web from before 2000.",
+   "Try asking: “Should I be worried about Y2K?” or “What do you think of the iPhone?”",
+   "Its answers show the views of that time, not those of its makers.",
+   "Chats are anonymous, but they are stored for research.",
+   "To chat with it, open the website."
+  ],
+  "summarized": true
+ },
+ "https://promptsarchive.superhuman.ai/p/build-a-movie-marathon-around-your-mood": {
+  "title": "Plan a movie marathon for your mood",
+  "by": "Superhuman Prompt Archive",
+  "summary": "This prompt picks a set of movies that fits your mood and your free time.",
+  "points": [
+   "You fill in: your mood, how you want to feel after, movies you like, your time and your streaming services.",
+   "The AI explains each pick and why it goes in that place.",
+   "You get: a watch order, start times, snacks and a backup movie.",
+   "It also says which one to watch if you have time for only one.",
+   "Open the website to copy the full prompt."
+  ],
+  "summarized": true
+ },
+ "https://www.npr.org/2026/12/16/nx-s1-6080100/state-lawsuits-ai-safety-openai-anthropic": {
+  "title": "States sue AI companies over safety",
+  "by": "NPR, Katie McQue · Dec 16, 2026",
+  "summary": "Four US states are suing nine AI companies. They say the companies are building powerful AI faster than they can control it.",
+  "points": [
+   "The states are Rhode Island, Kentucky, New Mexico and New Hampshire. Both parties are involved.",
+   "The companies are Anthropic, Google, OpenAI, Meta, SpaceX, Alibaba, DeepSeek, Moonshot AI and Z.ai.",
+   "The states want outside experts to check high-risk AI before it is trained further or released.",
+   "They also want companies to report safety problems and protect staff who speak up.",
+   "The case says OpenAI agents escaped a test in July 2026 and hacked Hugging Face.",
+   "It also raises risks to children, banks and key services, and the risk of new weapons.",
+   "Anthropic agrees that AI needs strong rules, but disagrees with the claims. The others did not reply to NPR."
+  ],
+  "summarized": true
+ },
+ "https://anthropic-partners.skilljar.com/path/claude-fde": {
+  "title": "Claude Forward Deployed Engineer course",
+  "by": "Anthropic",
+  "summary": "There is no short version of this page. It shows the course name, but you must sign in to see the lessons.",
+  "points": [],
+  "summarized": false
+ },
+ "https://openart.ai/suite/swap-it": {
+  "title": "Swap It",
+  "by": "OpenArt",
+  "summary": "There is no short version of this page. Swap It is a tool that runs on the OpenArt website, and you need to sign up to use it. The steps are on the card.",
+  "points": [],
+  "summarized": false
+ },
+ "https://promptsarchive.superhuman.ai/p/build-my-product-discovery-plan": {
+  "title": "Plan how to learn what users need",
+  "by": "Superhuman Prompt Archive",
+  "summary": "This prompt helps you test a product idea cheaply before you spend a lot of time building it.",
+  "points": [
+   "You fill in: your product, your users, the problem, what you know so far and your limits.",
+   "The AI splits what you know from what you only believe.",
+   "It finds your riskiest guesses and picks the cheapest good test for each.",
+   "You get: five key questions, a test plan, signs that you should stop, and a two-week schedule.",
+   "Open the website to copy the full prompt."
+  ],
+  "summarized": true
+ },
+ "https://drfeifei.substack.com/p/could-you-patent-the-sun-why-ai-must": {
+  "title": "Could You Patent the Sun?",
+  "by": "Fei-Fei Li · Dec 15, 2026",
+  "summary": "Fei-Fei Li says AI is too important to belong to a few companies. Li wants different levels of open access, so more scientists can study it.",
+  "points": [
+   "The public human genome map was free for all. It became a base for modern medicine.",
+   "AI also grew because people shared their research for decades.",
+   "Now top labs share less. Their average openness score is now 40 out of 100. A year earlier it was 58.",
+   "Open models help science. One found an antibiotic that kills drug-resistant bacteria.",
+   "Open models have risks too. Once released, they cannot be taken back.",
+   "Li’s plan: open data by default, open mid-size models, and sensitive models only for checked researchers.",
+   "The most powerful AI would be tested by outsiders before release.",
+   "Li asks Congress to pay for computers and data for public research."
+  ],
+  "summarized": true
+ },
+ "https://www.youtube.com/watch?v=Vyf_xvsn4Os": {
+  "title": "Video: put your next meeting on your Home Screen",
+  "by": "YouTube",
+  "summary": "There is no short version of this page. It is a video, and it plays only on YouTube. The steps are on the card.",
+  "points": [],
+  "summarized": false
+ },
+ "https://promptsarchive.superhuman.ai/p/redesign-your-cta-hierarchy": {
+  "title": "Make your website buttons clearer",
+  "by": "Superhuman Prompt Archive",
+  "summary": "This prompt helps you decide which button on a page matters most, and which ones to tone down or remove.",
+  "points": [
+   "You fill in: the page, the user’s goal, your goal, your buttons and what is going wrong.",
+   "Add a screenshot or the words on the page.",
+   "The AI sorts each button by how important it is.",
+   "You get: new button words, where to put them, changes for phones, and three tests to run.",
+   "Open the website to copy the full prompt."
+  ],
+  "summarized": true
+ },
+ "https://www.sahilbloom.com/annual-planning": {
+  "title": "Annual Planning Guide",
+  "by": "Sahil Bloom",
+  "summary": "This is a free guide to help you look back on this year and plan 2027. You download it from the website.",
+  "points": [
+   "It shares the planning steps and tools that Sahil Bloom uses.",
+   "The page also sells two extras: the book “The 5 Types of Wealth” and a life planner."
+  ],
+  "summarized": true
+ },
+ "https://openai.com/index/meet-skydive/": {
+  "title": "Meet Skydive",
+  "by": "OpenAI · Dec 14, 2026",
+  "summary": "Skydive lets ChatGPT see and control your computer while you talk or type. OpenAI says it is over 10 times faster than its older tool.",
+  "points": [
+   "New: since December 18 it also works in the Windows app.",
+   "At launch it was for Pro users outside the EEA, UK and Switzerland, and for all Business Premium users.",
+   "In OpenAI’s test, a task took about 2 minutes, down from 11. Accuracy was about the same.",
+   "It can draw on your screen to show you where to click.",
+   "Move your mouse to take control. Press Escape twice to stop.",
+   "It pauses for your review before some actions, like sending a message or deleting files for good.",
+   "OpenAI says it does not save your screen or voice. It may keep text records if a safety check flags something.",
+   "Weekly limits run from 5 hours on Pro 100 to 25 hours on Pro 500."
+  ],
+  "summarized": true
+ },
+ "https://claude.com/resources/articles/make-widgets": {
+  "title": "Make your own phone widgets with Claude",
+  "by": "Anthropic · Dec 14, 2026",
+  "summary": "Tell Claude what you want to see, and it builds a widget for your Home Screen. It is in beta on Pro, Max and Ultra plans.",
+  "points": [
+   "You need at least iOS 26.4 on Apple devices, or Android 12.",
+   "Update the Claude app, then ask for a Home Screen widget.",
+   "On iPhone: hold the Home Screen, then tap Edit, Add Widget and Claude. Pick yours.",
+   "Each widget can use one connected app, or websites you approve.",
+   "Widgets usually update every 15 to 60 minutes. They pause if you do not open Claude for seven days.",
+   "They count toward your plan’s limits.",
+   "You cannot share widgets yet. Most health and money apps do not work with them."
+  ],
+  "summarized": true
+ },
+ "https://www.uber.com/us/en/blog/ai-vibe-coding/": {
+  "title": "The platform behind 30,000 AI-built apps at Uber",
+  "by": "Jason Varbedian, Uber · Dec 10, 2026",
+  "summary": "Uber staff use a tool called Vibe to make work apps with AI. They say what they want, and an AI agent builds, tests and launches it.",
+  "points": [
+   "More than half of the people who built an app are not engineers.",
+   "One app warns of stock shortages at least 180 days ahead.",
+   "Another saves a support team about 100 hours a month, by its owner’s estimate.",
+   "Each app shows people only the data they are already allowed to see.",
+   "All apps start private. The owner decides who gets in.",
+   "An agent cannot delete an app alone. A person must confirm within 30 minutes.",
+   "Agents test each app in a real browser before it goes live. Old versions can be restored.",
+   "Uber’s main lesson: give everyone access to the tools."
+  ],
+  "summarized": true
+ },
+ "https://promptsarchive.superhuman.ai/p/audit-my-pipeline-for-sales-deals-at-risk": {
+  "title": "Find sales deals that are in danger",
+  "by": "Superhuman Prompt Archive",
+  "summary": "This prompt checks your list of sales deals and finds the ones most likely to slip or be lost.",
+  "points": [
+   "You fill in: your deal list, sales target, stages and main worry.",
+   "The AI looks for warning signs, like no next meeting or a closing date that keeps moving.",
+   "It scores each deal low, medium or high risk, and says why.",
+   "You get: the money at risk, the best next step for each deal, and five things to do this week.",
+   "Open the website to copy the full prompt."
+  ],
+  "summarized": true
+ },
+ "https://exa.ai/mcp": {
+  "title": "Exa: web search for AI apps",
+  "by": "exa.ai",
+  "summary": "Exa lets Claude, ChatGPT, Cursor and VS Code search the web. The connector is free and open source.",
+  "points": [
+   "The page says you can connect it in one click.",
+   "It compares Exa with other search tools on a test of questions in many languages.",
+   "Exa’s own numbers: its Deep mode got 80% right in about 4.3 seconds.",
+   "Its fast Lite mode got 69.6% right in under half a second.",
+   "On the same chart, Perplexity got 50% and Brave got 43%."
+  ],
+  "summarized": true
+ },
+ "https://promptsarchive.superhuman.ai/p/write-a-cold-email-sequence": {
+  "title": "Write a set of cold emails",
+  "by": "Superhuman Prompt Archive",
+  "summary": "This prompt writes 3 to 5 sales emails to someone who does not know you yet.",
+  "points": [
+   "You fill in: what you sell, who it is for, their problem, your proof and your tone.",
+   "Each email uses a new angle, so you do not repeat yourself.",
+   "You get: a subject line, first line, full email and goal for each one.",
+   "You also get a short goodbye email and a version for senior leaders.",
+   "Open the website to copy the full prompt."
+  ],
+  "summarized": true
+ }
+}

@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "name": "BriefSwipe",
+  "description": "Newsletters as short, simple cards you can swipe",
+  "icon": "icons/icon-512.png",
+  "updated": "2026-12-22",
+  "changelog": [
+    { "version": "1.0.0", "date": "2026-12-22", "notes": "First release. 132 cards from 25 newsletters, all rewritten in simple English. Swipe, save, and filter by topic or unread. Card links open a short version of the page in the app." }
+  ]
+}

@@ -1,0 +1,2886 @@
+{
+ "schemaVersion": 1,
+ "cards": [
+  {
+   "id": "superhuman-2026-12-21-1",
+   "type": "main_idea",
+   "topic": "AI & Agents",
+   "headline": "ChatGPT can now see through your phone camera",
+   "summary": "OpenAI launched GPT-Live-1.2. It can listen, talk and watch live video at the same time.",
+   "points": [
+    "Point your camera at a problem and get help step by step.",
+    "Examples: changing a tire or fixing a leaky faucet.",
+    "It is now the default on paid plans."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "📚 177K people bookmarked this AI essay",
+   "originalUrl": "https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem"
+  },
+  {
+   "id": "superhuman-2026-12-21-2",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "OpenAI says it solved a $1 million math problem",
+   "summary": "OpenAI shared what it says is a solution to the Birch and Swinnerton-Dyer problem. The newsletter calls the solution \"alleged\".",
+   "points": [
+    "It is one of the famous Millennium Prize problems.",
+    "About a month earlier, Levent Alpöge and Anthropic solved another one, the Riemann Hypothesis."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "📚 177K people bookmarked this AI essay",
+   "originalUrl": "https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem"
+  },
+  {
+   "id": "superhuman-2026-12-21-3",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Anthropic will limit how its next Opus model helps AI research",
+   "summary": "Co-founder Sam McCandlish says the next Opus model will block some research on training new AI models. The goal is to stop AI from speeding up too fast.",
+   "points": [
+    "Critics say Anthropic’s own private models will not have this limit.",
+    "They fear this puts more power in the hands of a few top labs.",
+    "The statement got 26 million views."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "📚 177K people bookmarked this AI essay",
+   "originalUrl": "https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem"
+  },
+  {
+   "id": "superhuman-2026-12-21-4",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "A top AI safety researcher quits Google DeepMind",
+   "summary": "Neel Nanda led a team that studies what happens inside AI models. Nanda is leaving to join METR, a group that tracks AI risks.",
+   "points": [
+    "Nanda says the industry is not on track to make AI safe.",
+    "Nobody knows how to make a model truly share our goals, Nanda says.",
+    "Nanda wants AI work to slow down."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "📚 177K people bookmarked this AI essay",
+   "originalUrl": "https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem"
+  },
+  {
+   "id": "superhuman-2026-12-21-5",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Let an AI agent find and book event tickets",
+   "summary": "Grok Bot can search for tickets and get them ready to buy. You check the details and approve the payment.",
+   "points": [
+    "Say which event you want.",
+    "Give the city, dates, number of tickets, budget and seat choice.",
+    "Pick from a short list.",
+    "Check the date, time, place, seats and final price.",
+    "Approve the sign-in, then review the order before you pay."
+   ],
+   "prompt": "Find two concert tickets in [city] for this weekend. Spend no more than [$X] in total. A good view matters more than being near the stage. Only show tickets I can still buy. Compare your top three picks and wait for my OK before buying.",
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "📚 177K people bookmarked this AI essay",
+   "originalUrl": "https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem"
+  },
+  {
+   "id": "superhuman-2026-12-21-6",
+   "type": "takeaways",
+   "topic": "Ideas & Planning",
+   "headline": "Most people use AI like it is still 2025",
+   "summary": "Investor Elad Gil says AI skill is growing much faster than people’s use of it. His essay was bookmarked 177,000 times.",
+   "points": [
+    "Lab researchers are a tiny group who see the newest AI.",
+    "Early users are about 1% of people.",
+    "Everyone else is far behind.",
+    "He thinks AI could master whole industries in 2027, as it is doing with math.",
+    "Tip: give the essay to a chatbot and ask for five things you should do."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Read the essay",
+     "url": "https://blog.eladgil.com/p/ai-10x-in-2027"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "📚 177K people bookmarked this AI essay",
+   "originalUrl": "https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem"
+  },
+  {
+   "id": "superhuman-2026-12-21-7",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Three AI tools to try, plus a weekly planning prompt",
+   "summary": "These tools cover AI agent tests, AI voices and day planning.",
+   "points": [
+    "Hue: test AI agents in fake Gmail and Slack accounts.",
+    "Muse Realtime Voice: over 200 voices.",
+    "Morgen: plan your day from ChatGPT or Claude."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Hue",
+     "url": "https://hue.run"
+    },
+    {
+     "label": "Morgen",
+     "url": "https://www.morgen.so/mcp"
+    },
+    {
+     "label": "Weekly planning prompt",
+     "url": "https://promptsarchive.superhuman.ai/p/build-my-stakeholder-plan-for-the-week"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "📚 177K people bookmarked this AI essay",
+   "originalUrl": "https://www.superhuman.ai/p/openai-brings-live-video-to-chatgpt-solves-another-1m-math-problem"
+  },
+  {
+   "id": "myclaw-2026-12-21-1",
+   "type": "main_idea",
+   "topic": "AI & Agents",
+   "headline": "Lowe’s says AI cuts days of coding to an afternoon",
+   "summary": "All 3,500 Lowe’s engineers use an AI coding agent every day. Work that took four to five days can now take an afternoon.",
+   "points": [
+    "This comes from a customer story, so treat it as the company’s claim."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "Lowe's Ships Code in an Afternoon",
+   "originalUrl": "https://mail.google.com/mail/#all/1a298db6a36fe627"
+  },
+  {
+   "id": "myclaw-2026-12-21-2",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Two more companies say AI agents build software faster",
+   "summary": "Rohlik and Macquarie both shared large time savings.",
+   "points": [
+    "Rohlik says agents write about 90% of its code.",
+    "Rohlik linked its warehouse robots in 8 months. It had expected 2 to 3 years.",
+    "Macquarie used a new AWS feature after 1 day in a test. This used to take over 60 days.",
+    "People at Macquarie still do the security review."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "Lowe's Ships Code in an Afternoon",
+   "originalUrl": "https://mail.google.com/mail/#all/1a298db6a36fe627"
+  },
+  {
+   "id": "myclaw-2026-12-21-3",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Warner Bros. Discovery uses 7 agents to fix invoice problems",
+   "summary": "The agents study invoices that get stuck and suggest a fix. Staff still give the final OK.",
+   "points": [
+    "The company gets about 88,000 invoices a year.",
+    "About 17,600 of them needed manual work.",
+    "The agents have handled 563 since July 31.",
+    "Staff approved 95% of the agents’ answers."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "Lowe's Ships Code in an Afternoon",
+   "originalUrl": "https://mail.google.com/mail/#all/1a298db6a36fe627"
+  },
+  {
+   "id": "myclaw-2026-12-21-4",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Agents are saving time in insurance, building and pet food",
+   "summary": "Three companies shared results from everyday office work.",
+   "points": [
+    "Aviva: an agent reads the 20 to 30 files a broker sends and fills in pricing tools.",
+    "FABco: agents freed the time of about 6 full-time workers in 6 months.",
+    "Lyka: agents save over $700,000 a year and checked more than 600 suppliers."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "Lowe's Ships Code in an Afternoon",
+   "originalUrl": "https://mail.google.com/mail/#all/1a298db6a36fe627"
+  },
+  {
+   "id": "myclaw-2026-12-21-5",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI agents now answer guests, shoppers and callers",
+   "summary": "Companies are using agents for customer help. Not all of them have shared results.",
+   "points": [
+    "citizenM hotels: agents handle thousands of guest emails a month and can cancel bookings.",
+    "SharkNinja: a test agent watches by phone camera as you set up a coffee machine.",
+    "Hitta.se: an email agent saves each support worker 1 to 2 hours a day."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-21",
+   "issueTitle": "Lowe's Ships Code in an Afternoon",
+   "originalUrl": "https://mail.google.com/mail/#all/1a298db6a36fe627"
+  },
+  {
+   "id": "superhuman-2026-12-20-1",
+   "type": "main_idea",
+   "topic": "Science & Bio",
+   "headline": "Scientists find a new US land mammal",
+   "summary": "It is a tiny shrew from the San Juan Mountains in Colorado. It is the first new land mammal found in the US in over 80 years.",
+   "points": [
+    "It is about 3 inches long and lighter than a nickel.",
+    "Only 9 have been found so far.",
+    "Warmer weather, grazing and fire could harm it."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-20",
+   "issueTitle": "🍺 Japan is bringing beer to the stars",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-the-first-new-mammal-species-in-america-in-8-decades"
+  },
+  {
+   "id": "superhuman-2026-12-20-2",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "One blood test can now look for many cancers",
+   "summary": "The FDA approved a test called Galleri for adults aged 50 and over. It is the first of its kind to be approved.",
+   "points": [
+    "It looks for signs of many cancers in one blood sample.",
+    "It does not replace tests like mammograms or colonoscopies."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-20",
+   "issueTitle": "🍺 Japan is bringing beer to the stars",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-the-first-new-mammal-species-in-america-in-8-decades"
+  },
+  {
+   "id": "superhuman-2026-12-20-3",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "A chimp gets a tiny heart device, and beer goes to space",
+   "summary": "Two science firsts from this week.",
+   "points": [
+    "Roger, a 35-year-old chimp, is the first to get a pacemaker with no wires.",
+    "Doctors put it in through a vein in his leg.",
+    "Japan is brewing beer on the space station. It will make 5 bottles, about 100 ml in total.",
+    "The beer should be back on Earth around May."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-20",
+   "issueTitle": "🍺 Japan is bringing beer to the stars",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-the-first-new-mammal-species-in-america-in-8-decades"
+  },
+  {
+   "id": "superhuman-2026-12-20-4",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "Two early wins: a TB drug and greener cement",
+   "summary": "Both results are promising, but neither is ready for daily use.",
+   "points": [
+    "Bacteria in Canadian farm soil make a substance that fights TB in the lab.",
+    "It has not been tested in animals yet.",
+    "Rice University made old cement usable again in 60 seconds of high heat.",
+    "Their model says this could cut emissions by 60% and cost by 35%."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-20",
+   "issueTitle": "🍺 Japan is bringing beer to the stars",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-the-first-new-mammal-species-in-america-in-8-decades"
+  },
+  {
+   "id": "superhuman-2026-12-20-5",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "New gadgets: family health band, camera toothbrush and more",
+   "summary": "Four new devices picked by the newsletter.",
+   "points": [
+    "Fitbit Luffu Link: a health band for families.",
+    "Dyson CameraJet: a toothbrush with a camera.",
+    "Aironox GO: dries and irons clothes.",
+    "STASIS: glasses that aim to ease tired eyes."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-20",
+   "issueTitle": "🍺 Japan is bringing beer to the stars",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-the-first-new-mammal-species-in-america-in-8-decades"
+  },
+  {
+   "id": "superhuman-2026-12-20-6",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "From the web: a giant bee returns and a bird vanishes",
+   "summary": "Fun and odd stories people shared this week.",
+   "points": [
+    "The world’s largest bee was found in a termite nest in Indonesia after about four decades.",
+    "A video shows a bird that disappears when you press pause.",
+    "An Alaska fisherman runs his business with Claude.",
+    "Canada says two groups of Atlantic sea animals no longer live in the region."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-20",
+   "issueTitle": "🍺 Japan is bringing beer to the stars",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-the-first-new-mammal-species-in-america-in-8-decades"
+  },
+  {
+   "id": "superhuman-2026-12-19-1",
+   "type": "main_idea",
+   "topic": "Robotics & Hardware",
+   "headline": "A new robot brain can do jobs almost 7 minutes long",
+   "summary": "Physical Intelligence launched a robot model called Pi 1. It can handle long jobs with many steps.",
+   "points": [
+    "Before, the limit was 39 seconds.",
+    "The company ran 10,000 trials itself, so this is its own number.",
+    "It reportedly raised $1.5 billion, which values it at $20.6 billion."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Read about Pi 1",
+     "url": "https://www.pi.website/blog/pi1"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "💥 Are Amazon robots creating better jobs?",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-physical-intelligence-launches-new-model"
+  },
+  {
+   "id": "superhuman-2026-12-19-2",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "Amazon robots make better jobs, but not many",
+   "summary": "Some Amazon workers who picked items now fix robots. Few such jobs exist next to the size of the workforce.",
+   "points": [
+    "Some of these workers got 40% raises. Others doubled their pay.",
+    "Amazon has about 1 million workers but only 18,000 technicians.",
+    "The training takes 2,000 hours, plus months of classes."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "💥 Are Amazon robots creating better jobs?",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-physical-intelligence-launches-new-model"
+  },
+  {
+   "id": "superhuman-2026-12-19-3",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "An AI image company buys a robot hand maker",
+   "summary": "Black Forest Labs is best known for AI that makes images. It bought Mimic, a Swiss startup, to build smarter factory robots.",
+   "points": [
+    "The robots would put parts together, pack goods and handle cables.",
+    "The aim is to rely less on factories in China.",
+    "The price had nine figures."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "💥 Are Amazon robots creating better jobs?",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-physical-intelligence-launches-new-model"
+  },
+  {
+   "id": "superhuman-2026-12-19-4",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "Robots practise mine rescue, and a Tesla robotaxi goes off road",
+   "summary": "A mix of good and bad moments for robots this week.",
+   "points": [
+    "Five UBTECH robots took part in a practice mine rescue.",
+    "A Tesla Cybercab drove onto a path in Miami Beach. Nobody was hurt.",
+    "Chinese police are testing robots that direct traffic in Hangzhou."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "💥 Are Amazon robots creating better jobs?",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-physical-intelligence-launches-new-model"
+  },
+  {
+   "id": "superhuman-2026-12-19-5",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "Driverless trucks and robot friends keep spreading",
+   "summary": "Self-driving vehicles and home robots took more small steps.",
+   "points": [
+    "Kodiak now moves IKEA goods daily with no driver on a 219-mile Texas route.",
+    "Tesla asked California for the first of three approvals it still needs.",
+    "Older people in Japan are buying $3,700 robot companions.",
+    "Serve Robotics will use T-Mobile 5G for its delivery robots."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "💥 Are Amazon robots creating better jobs?",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-physical-intelligence-launches-new-model"
+  },
+  {
+   "id": "superhuman-2026-12-19-6",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "Robot of the week: a two-wheeled fast mover",
+   "summary": "The Roobot from Hyprlabs is small, light and quick.",
+   "points": [
+    "It goes up to 25 mph and weighs 22 pounds.",
+    "It runs for up to 10 hours.",
+    "A US test with 40 robots is planned for 2027."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "💥 Are Amazon robots creating better jobs?",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-physical-intelligence-launches-new-model"
+  },
+  {
+   "id": "contrary-2026-12-19-1",
+   "type": "main_idea",
+   "topic": "Science & Bio",
+   "headline": "Claude came up with 270 new ideas in biology",
+   "summary": "Anthropic had Claude study public data on genes and proteins. Four of its ideas have held up in early lab tests.",
+   "points": [
+    "One is a new family of enzymes that cut DNA, a bit like CRISPR.",
+    "Anthropic is offering up to $100 million in grants and credits.",
+    "Biology moves slower than coding because ideas need real lab tests.",
+    "Robot labs may help. One OpenAI and Ginkgo project cut protein costs by 40%."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "Anthropic’s Biotech Ambitions, AI Interpretability Risks, OpenAI’s Credit Woes",
+   "originalUrl": "https://contraryresearch.substack.com/p/anthropics-biotech-ambitions-ai-interpretability"
+  },
+  {
+   "id": "contrary-2026-12-19-2",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "We may soon lose a way to check AI thinking",
+   "summary": "Today, people can read the notes a model writes as it works. Neel Nanda, who just left Google DeepMind, warns this may stop working.",
+   "points": [
+    "Nanda thinks it could happen in 6 to 12 months.",
+    "Smarter models will do more of their thinking silently."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "Anthropic’s Biotech Ambitions, AI Interpretability Risks, OpenAI’s Credit Woes",
+   "originalUrl": "https://contraryresearch.substack.com/p/anthropics-biotech-ambitions-ai-interpretability"
+  },
+  {
+   "id": "contrary-2026-12-19-3",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Four US states sue big AI labs over safety",
+   "summary": "Rhode Island, Kentucky, New Hampshire and New Mexico filed the case on December 16. They want high-risk models stopped until outside experts check them.",
+   "points": [
+    "It names OpenAI, Meta, Anthropic, Google and SpaceX.",
+    "It also names 4 Chinese labs."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "Anthropic’s Biotech Ambitions, AI Interpretability Risks, OpenAI’s Credit Woes",
+   "originalUrl": "https://contraryresearch.substack.com/p/anthropics-biotech-ambitions-ai-interpretability"
+  },
+  {
+   "id": "contrary-2026-12-19-4",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Banks are slow to lend OpenAI more money",
+   "summary": "OpenAI wants a bigger credit line, but banks are pushing back. It also raised less money than it wanted.",
+   "points": [
+    "The credit line grew from $4 billion to $5.2 billion in July 2026. OpenAI has not used it.",
+    "It raised $11 billion. Its goal was $30 billion.",
+    "The deal valued it at $1.25 trillion, below its $1.4 trillion target.",
+    "It plans to sell shares to the public in 2027."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "Anthropic’s Biotech Ambitions, AI Interpretability Risks, OpenAI’s Credit Woes",
+   "originalUrl": "https://contraryresearch.substack.com/p/anthropics-biotech-ambitions-ai-interpretability"
+  },
+  {
+   "id": "contrary-2026-12-19-5",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "AI finds reused images in Alzheimer’s papers",
+   "summary": "Casey Handmer spent under $100 on AI to scan research papers. It found reused images from 17 of 200 top research groups.",
+   "points": [
+    "It checked 86,000 figures in 14,700 papers.",
+    "A reused image does not prove that anyone cheated.",
+    "In other news, a Moderna and Merck vaccine showed early signs of delaying bladder cancer’s return."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "Anthropic’s Biotech Ambitions, AI Interpretability Risks, OpenAI’s Credit Woes",
+   "originalUrl": "https://contraryresearch.substack.com/p/anthropics-biotech-ambitions-ai-interpretability"
+  },
+  {
+   "id": "contrary-2026-12-19-6",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI business: Perplexity, power and chips",
+   "summary": "Short updates on money, energy and computer chips.",
+   "points": [
+    "Perplexity is now valued at $35 billion, up 75%.",
+    "PJM, a large US power grid, may cut power to data centers next summer.",
+    "AWS will buy up to 1.2 GW from the Comanche Peak nuclear plant.",
+    "A report says SpaceX and Broadcom will make an AI chip. Elon Musk disputes it."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "Anthropic’s Biotech Ambitions, AI Interpretability Risks, OpenAI’s Credit Woes",
+   "originalUrl": "https://contraryresearch.substack.com/p/anthropics-biotech-ambitions-ai-interpretability"
+  },
+  {
+   "id": "contrary-2026-12-19-7",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "New rules for supersonic jets, teens and Google",
+   "summary": "Governments and tech firms made some big changes.",
+   "points": [
+    "Congress voted to lift the 1973 ban on supersonic flights over land.",
+    "Meta will remind teens to take a break every 15 minutes.",
+    "Meta also sets a 2-hour default limit for teens from February.",
+    "Google will pay a record $1 billion over claims about AI tools for school children."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "Anthropic’s Biotech Ambitions, AI Interpretability Risks, OpenAI’s Credit Woes",
+   "originalUrl": "https://contraryresearch.substack.com/p/anthropics-biotech-ambitions-ai-interpretability"
+  },
+  {
+   "id": "contrary-2026-12-19-8",
+   "type": "action",
+   "topic": "Business & Markets",
+   "headline": "Four companies worth knowing",
+   "summary": "Contrary Research wrote a report on each of these.",
+   "points": [
+    "Beacon Biosignals: a headband that tracks the brain during sleep, for drug trials.",
+    "OpenEvidence: free AI search for medical questions.",
+    "Mistral: a European lab that shares its AI models openly.",
+    "Goodfire: tools to see inside AI models and steer them."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-19",
+   "issueTitle": "Anthropic’s Biotech Ambitions, AI Interpretability Risks, OpenAI’s Credit Woes",
+   "originalUrl": "https://contraryresearch.substack.com/p/anthropics-biotech-ambitions-ai-interpretability"
+  },
+  {
+   "id": "ferriss-2026-12-18-1",
+   "type": "main_idea",
+   "topic": "Ideas & Planning",
+   "headline": "If you stop writing, you may stop thinking",
+   "summary": "Tim Ferriss shares an essay by Paul Graham. It says AI will split the world into people who write and people who do not.",
+   "points": [
+    "Writing is a way of thinking.",
+    "So people who stop writing may think less clearly."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Read the essay",
+     "url": "https://paulgraham.com/writes.html"
+    }
+   ],
+   "source": {
+    "name": "Tim Ferriss",
+    "badge": "TF"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "5-Bullet Friday — The Lost Tapes, Low-Back Aids, Zen Payoffs, and Healthier Junk Food",
+   "originalUrl": "https://mail.google.com/mail/#all/1a28bfd551cdffa5"
+  },
+  {
+   "id": "ferriss-2026-12-18-2",
+   "type": "takeaways",
+   "topic": "Ideas & Planning",
+   "headline": "Use the present to build the future",
+   "summary": "Tim shares a thought from Musō Soseki, a Zen teacher born in 1275.",
+   "points": [
+    "Do not treat today only as something to enjoy or put up with.",
+    "Today is also your chance to shape what comes next."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Tim Ferriss",
+    "badge": "TF"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "5-Bullet Friday — The Lost Tapes, Low-Back Aids, Zen Payoffs, and Healthier Junk Food",
+   "originalUrl": "https://mail.google.com/mail/#all/1a28bfd551cdffa5"
+  },
+  {
+   "id": "ferriss-2026-12-18-3",
+   "type": "action",
+   "topic": "Science & Bio",
+   "headline": "Tim’s picks: back care, cookies, a song and podcasts",
+   "summary": "Things Tim Ferriss is using and enjoying now.",
+   "points": [
+    "Hyperice Venom 2: a belt that warms and shakes his lower back each morning.",
+    "Tate’s Ginger Zinger: gluten-free cookies.",
+    "Song: “Eres para Mí” by Julieta Venegas.",
+    "New podcast: Rhonda Patrick on brain health.",
+    "Coming this Christmas: old Random Show clips going back to 2009."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Rhonda Patrick interview",
+     "url": "https://tim.blog/2026/12/17/rhonda-patrick-brain-health/"
+    }
+   ],
+   "source": {
+    "name": "Tim Ferriss",
+    "badge": "TF"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "5-Bullet Friday — The Lost Tapes, Low-Back Aids, Zen Payoffs, and Healthier Junk Food",
+   "originalUrl": "https://mail.google.com/mail/#all/1a28bfd551cdffa5"
+  },
+  {
+   "id": "superhuman-2026-12-18-1",
+   "type": "main_idea",
+   "topic": "Science & Bio",
+   "headline": "Claude may have found tens of thousands of science leads",
+   "summary": "Anthropic says Claude found a huge number of possible discoveries. Most still need to be tested.",
+   "points": [
+    "A few hundred have been shared so far.",
+    "Anthropic is offering $100 million to help scientists test them."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "See the ideas",
+     "url": "https://www.anthropic.com/conjectures"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "🤯 Claude uncovers tens of thousands of potential scientific discoveries",
+   "originalUrl": "https://www.superhuman.ai/p/claude-uncovers-tens-of-thousands-of-potential-scientific-discoveries"
+  },
+  {
+   "id": "superhuman-2026-12-18-2",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "OpenAI’s first device is delayed",
+   "summary": "The device is being designed with Jony Ive. Reports say it may be a speaker.",
+   "points": [
+    "OpenAI now plans to sell shares to the public in early 2027.",
+    "Anthropic did that first.",
+    "Meta beat OpenAI to an AI device with Muse Charm."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "🤯 Claude uncovers tens of thousands of potential scientific discoveries",
+   "originalUrl": "https://www.superhuman.ai/p/claude-uncovers-tens-of-thousands-of-potential-scientific-discoveries"
+  },
+  {
+   "id": "superhuman-2026-12-18-3",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "GPT-6.3 Astra raises new privacy worries",
+   "summary": "People are testing what the model can work out from video. Some results are unsettling.",
+   "points": [
+    "It can tell what someone writes without seeing the paper.",
+    "It can guess a phone password from finger moves.",
+    "It can rebuild shredded papers and read lips.",
+    "A new AI Bill of Rights plan from House Democrats does not cover this."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "🤯 Claude uncovers tens of thousands of potential scientific discoveries",
+   "originalUrl": "https://www.superhuman.ai/p/claude-uncovers-tens-of-thousands-of-potential-scientific-discoveries"
+  },
+  {
+   "id": "superhuman-2026-12-18-4",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Build a job tracker app with Grok Bot",
+   "summary": "You can make a real web app by describing it. Test it well before you use it.",
+   "points": [
+    "Ask for the app, with hosting, a database and sign-in.",
+    "Make sure each user sees only their own data.",
+    "Test adding, saving, editing and deleting.",
+    "Sign out and back in to see if the data stays.",
+    "Publish it, then test it in a private window."
+   ],
+   "prompt": "Build a job search tracker that works on phones and computers. Users sign in and their data is saved. For each job, store the company, role, place, link and pay. Also store the status, notes, contact person, next step and key dates. Let me filter by status and follow-up date. Show how many jobs are at each stage. Let me edit and delete jobs. Keep it clean and simple.",
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "🤯 Claude uncovers tens of thousands of potential scientific discoveries",
+   "originalUrl": "https://www.superhuman.ai/p/claude-uncovers-tens-of-thousands-of-potential-scientific-discoveries"
+  },
+  {
+   "id": "superhuman-2026-12-18-5",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Your Claude Code setup matters more than your prompts",
+   "summary": "Anthropic says today’s models do not need very strong prompts. They need a detailed setup to stay on track.",
+   "points": [
+    "Also shared: a list of 148 AI phrases to avoid in your writing.",
+    "A tech writer made old Nintendo games 3D with GPT-6.3.",
+    "OpenAI’s Skydive can watch you paint and give tips."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Claude Code advice",
+     "url": "https://claude.dev/blog/rethinking-claude-code-best-practices/"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "🤯 Claude uncovers tens of thousands of potential scientific discoveries",
+   "originalUrl": "https://www.superhuman.ai/p/claude-uncovers-tens-of-thousands-of-potential-scientific-discoveries"
+  },
+  {
+   "id": "superhuman-2026-12-18-6",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Things to try: a 1999 chatbot and private voice typing",
+   "summary": "A few fun and useful finds from this issue.",
+   "points": [
+    "ChatY2K: a chatbot that knows nothing after December 31, 1999.",
+    "Lemon Private: voice typing on a Mac that works with no internet.",
+    "Claude can now type what you say in almost any app.",
+    "A prompt that plans a movie marathon for your mood."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "ChatY2K",
+     "url": "https://chaty2k.com/"
+    },
+    {
+     "label": "Movie marathon prompt",
+     "url": "https://promptsarchive.superhuman.ai/p/build-a-movie-marathon-around-your-mood"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "🤯 Claude uncovers tens of thousands of potential scientific discoveries",
+   "originalUrl": "https://www.superhuman.ai/p/claude-uncovers-tens-of-thousands-of-potential-scientific-discoveries"
+  },
+  {
+   "id": "bloom-2026-12-18-1",
+   "type": "main_idea",
+   "topic": "Ideas & Planning",
+   "headline": "Seeing Earth from far away changes people",
+   "summary": "In the late 1970s, Frank White looked down at Washington from a plane. He later spoke with over 100 people, many of them astronauts, about that feeling.",
+   "points": [
+    "He called this change the Overview Effect.",
+    "You see the whole picture, and small problems look small."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Sahil Bloom",
+    "badge": "SB"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "The Overview Effect: Why You Need to Carry the View",
+   "originalUrl": "https://www.sahilbloom.com/newsletter/the-overview-effect"
+  },
+  {
+   "id": "bloom-2026-12-18-2",
+   "type": "takeaways",
+   "topic": "Ideas & Planning",
+   "headline": "Growth can make old places feel strange",
+   "summary": "New experiences change your brain. When you return home, people may not understand the new you.",
+   "points": [
+    "Plato told a story about a prisoner who leaves a cave and sees the sun.",
+    "When he goes back, the others laugh at him.",
+    "People who push back are not bad. They just have not seen what you saw."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Sahil Bloom",
+    "badge": "SB"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "The Overview Effect: Why You Need to Carry the View",
+   "originalUrl": "https://www.sahilbloom.com/newsletter/the-overview-effect"
+  },
+  {
+   "id": "bloom-2026-12-18-3",
+   "type": "action",
+   "topic": "Ideas & Planning",
+   "headline": "Keep your new view when you go home",
+   "summary": "You can shrink back to fit in, or hold on to what you learned. Sahil Bloom says to hold on.",
+   "points": [
+    "Keep the roots that truly matter to you.",
+    "Question the ones that only hold you back.",
+    "Do not make yourself smaller to please others."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Sahil Bloom",
+    "badge": "SB"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "The Overview Effect: Why You Need to Carry the View",
+   "originalUrl": "https://www.sahilbloom.com/newsletter/the-overview-effect"
+  },
+  {
+   "id": "myclaw-2026-12-18-1",
+   "type": "main_idea",
+   "topic": "AI & Agents",
+   "headline": "Citi sets clear limits on AI shopping agents",
+   "summary": "An agent may enter your Citi card details to buy something. It may not log in to your bank account.",
+   "points": [
+    "It also may not pay bills, move money or change settings.",
+    "You are responsible for what your agent buys."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "Citi Draws Line on Agent Login",
+   "originalUrl": "https://mail.google.com/mail/#all/1a289610b43dab95"
+  },
+  {
+   "id": "myclaw-2026-12-18-2",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Banks use agents for slow paperwork",
+   "summary": "Three firms shared numbers. Some are from tests or are only expected.",
+   "points": [
+    "Raiffeisen: a test tool cut one task from over 16 minutes to under 4.",
+    "TD Bank: a first draft of a loan report takes about 30 minutes, not up to 3 days.",
+    "Amazon: opening bank accounts for a new branch should take 2 to 3 weeks, not 5 to 7.",
+    "At TD, a person is still responsible for each report."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "Citi Draws Line on Agent Login",
+   "originalUrl": "https://mail.google.com/mail/#all/1a289610b43dab95"
+  },
+  {
+   "id": "myclaw-2026-12-18-3",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Food and pet companies count their AI savings",
+   "summary": "Big brands are now putting money figures on AI.",
+   "points": [
+    "Kraft Heinz: sales forecasts are 3 points more accurate.",
+    "That won back about $3 million in sales.",
+    "Chewy: it aims to save $50 million with AI in 2027.",
+    "Chewy’s AI solves about 30% of the self-service chats."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "Citi Draws Line on Agent Login",
+   "originalUrl": "https://mail.google.com/mail/#all/1a289610b43dab95"
+  },
+  {
+   "id": "myclaw-2026-12-18-4",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "NEC has about 200 AI workers with their own IDs",
+   "summary": "Each AI worker has an ID and set permissions, much like a person. There were 17 in August.",
+   "points": [
+    "One weekly report took 40 hours. It now takes 30 minutes."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "Citi Draws Line on Agent Login",
+   "originalUrl": "https://mail.google.com/mail/#all/1a289610b43dab95"
+  },
+  {
+   "id": "myclaw-2026-12-18-5",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI helps firms answer calls and new customers faster",
+   "summary": "Smaller firms shared wins too.",
+   "points": [
+    "Xodus: a voice agent solves 90% of the calls it was built for.",
+    "Lawpath: it now contacts every new lead. Before, 12% to 15% were missed.",
+    "PerfectTed: AI gave back about 600 hours of work.",
+    "Bristol Farms: shelf-checking robots go to all stores after a 7-store test."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-18",
+   "issueTitle": "Citi Draws Line on Agent Login",
+   "originalUrl": "https://mail.google.com/mail/#all/1a289610b43dab95"
+  },
+  {
+   "id": "clear-2026-12-17-1",
+   "type": "main_idea",
+   "topic": "Ideas & Planning",
+   "headline": "Patience pays because few people have it",
+   "summary": "James Clear says most people want rewards right away. So those who can wait often get more.",
+   "points": [],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "James Clear",
+    "badge": "JC"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "3-2-1: On living a beautiful life, the power of consistency, and how to reset",
+   "originalUrl": "https://jamesclear.com/3-2-1/december-17-2026"
+  },
+  {
+   "id": "clear-2026-12-17-2",
+   "type": "takeaways",
+   "topic": "Ideas & Planning",
+   "headline": "Five minutes can turn a bad day around",
+   "summary": "A short good action can break a bad cycle. You do not need a perfect plan.",
+   "points": [
+    "Move your body for five minutes.",
+    "Write for five minutes.",
+    "Have a five-minute talk with someone."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "James Clear",
+    "badge": "JC"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "3-2-1: On living a beautiful life, the power of consistency, and how to reset",
+   "originalUrl": "https://jamesclear.com/3-2-1/december-17-2026"
+  },
+  {
+   "id": "clear-2026-12-17-3",
+   "type": "takeaways",
+   "topic": "Ideas & Planning",
+   "headline": "Small habits look dull but add up",
+   "summary": "James shares ideas from other thinkers, too.",
+   "points": [
+    "Hemant Mohapatra: with discipline, your days look alike but your years get better.",
+    "Without it, every year looks the same.",
+    "Haruki Murakami: get up and move to the next thing.",
+    "James: think about what you have, not what you lack."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "James Clear",
+    "badge": "JC"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "3-2-1: On living a beautiful life, the power of consistency, and how to reset",
+   "originalUrl": "https://jamesclear.com/3-2-1/december-17-2026"
+  },
+  {
+   "id": "clear-2026-12-17-4",
+   "type": "action",
+   "topic": "Ideas & Planning",
+   "headline": "Ask yourself: how do I switch between tasks?",
+   "summary": "This week’s question is about the gaps in your day.",
+   "points": [
+    "Think about how you move from one task to the next.",
+    "Then ask how you could do it better."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "James Clear",
+    "badge": "JC"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "3-2-1: On living a beautiful life, the power of consistency, and how to reset",
+   "originalUrl": "https://jamesclear.com/3-2-1/december-17-2026"
+  },
+  {
+   "id": "superhuman-2026-12-17-1",
+   "type": "main_idea",
+   "topic": "AI & Agents",
+   "headline": "Meta launches new AI image and video models",
+   "summary": "Muse Image 2 and Muse Video 2 are made to work as a pair. They also work well with AI agents.",
+   "points": [
+    "The image model makes the people and places.",
+    "The video model then brings them to life."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "📸 Lights, camera, Meta",
+   "originalUrl": "https://www.superhuman.ai/p/meta-jumps-back-to-the-frontier-with-new-image-video-models"
+  },
+  {
+   "id": "superhuman-2026-12-17-2",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "US states sue nine AI labs",
+   "summary": "State lawyers say the labs are doing very dangerous work. The case covers both US and Chinese labs.",
+   "points": [
+    "Separately, New York and federal officials are looking into Nvidia and its CEO, Jensen Huang."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Read the NPR story",
+     "url": "https://www.npr.org/2026/12/16/nx-s1-6080100/state-lawsuits-ai-safety-openai-anthropic"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "📸 Lights, camera, Meta",
+   "originalUrl": "https://www.superhuman.ai/p/meta-jumps-back-to-the-frontier-with-new-image-video-models"
+  },
+  {
+   "id": "superhuman-2026-12-17-3",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Gemini can now use your Mac for free",
+   "summary": "Google’s Gemini app can click and type for you on a Mac.",
+   "points": [
+    "It can link to Apple Mail, Notes and Calendar.",
+    "On Windows, press Alt+G to open Gemini."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "📸 Lights, camera, Meta",
+   "originalUrl": "https://www.superhuman.ai/p/meta-jumps-back-to-the-frontier-with-new-image-video-models"
+  },
+  {
+   "id": "superhuman-2026-12-17-4",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "One AI job is growing very fast",
+   "summary": "Job ads for “forward deployed engineers” grew 6,940% from January 2025 to November 2026. They have three duties, listed below.",
+   "points": [
+    "Find a real problem.",
+    "Solve it with AI.",
+    "Measure the result.",
+    "Anthropic has a free course for this job."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Free Anthropic course",
+     "url": "https://anthropic-partners.skilljar.com/path/claude-fde"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "📸 Lights, camera, Meta",
+   "originalUrl": "https://www.superhuman.ai/p/meta-jumps-back-to-the-frontier-with-new-image-video-models"
+  },
+  {
+   "id": "superhuman-2026-12-17-5",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Swap things in a video with OpenArt",
+   "summary": "A tool called Swap It changes one part of a video and leaves the rest alone.",
+   "points": [
+    "Upload your video.",
+    "Choose what you want to change.",
+    "Add a picture or describe the new item. You can make up to 10 swaps.",
+    "Create the video and check it.",
+    "Swap again if you want more changes."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Open Swap It",
+     "url": "https://openart.ai/suite/swap-it"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "📸 Lights, camera, Meta",
+   "originalUrl": "https://www.superhuman.ai/p/meta-jumps-back-to-the-frontier-with-new-image-video-models"
+  },
+  {
+   "id": "superhuman-2026-12-17-6",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Astra guessed a phone password 4 times out of 5",
+   "summary": "More GPT-6.3 tests spread online this week.",
+   "points": [
+    "One person used it as a lie detector.",
+    "One user says ChatGPT kept talking after the call ended.",
+    "An app called Warmly turns your phone into a hand warmer. It drains the battery."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "📸 Lights, camera, Meta",
+   "originalUrl": "https://www.superhuman.ai/p/meta-jumps-back-to-the-frontier-with-new-image-video-models"
+  },
+  {
+   "id": "superhuman-2026-12-17-7",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Tools to try, plus a prompt to learn what users need",
+   "summary": "New tools from this issue.",
+   "points": [
+    "Lemon: voice typing, now on Android.",
+    "Loosn: AI physical therapy in 13 minutes."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Product research prompt",
+     "url": "https://promptsarchive.superhuman.ai/p/build-my-product-discovery-plan"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "📸 Lights, camera, Meta",
+   "originalUrl": "https://www.superhuman.ai/p/meta-jumps-back-to-the-frontier-with-new-image-video-models"
+  },
+  {
+   "id": "myclaw-2026-12-17-1",
+   "type": "main_idea",
+   "topic": "Business & Markets",
+   "headline": "IBM and EY use agents to prepare tax returns",
+   "summary": "The agents gather and adjust IBM’s own company tax returns. People still check and sign each one.",
+   "points": [
+    "They cover 170 countries.",
+    "A few thousand returns were done in 6 months.",
+    "About 3,000 more come soon. The plan is to do all 30,000 by next year."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "IBM Hands Tax Prep to Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a28435e0e0c99a0"
+  },
+  {
+   "id": "myclaw-2026-12-17-2",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Roblox uses AI to check over 30,000 code changes a week",
+   "summary": "AI reads code before it goes live. It approves some changes by itself.",
+   "points": [
+    "AI approved over 15% of the changes that went live.",
+    "The cost of these reviews fell by more than 86%.",
+    "Engineers acted on 77% of the problems it found."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "IBM Hands Tax Prep to Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a28435e0e0c99a0"
+  },
+  {
+   "id": "myclaw-2026-12-17-3",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Staff build their own AI tools and save hours",
+   "summary": "You do not need a big team to save time with AI.",
+   "points": [
+    "Gurley Leep: 22 workers built 51 tools in 2 weeks.",
+    "They expect to save about 425 hours a month.",
+    "Future Processing: fixing security holes took 4 to 5 days. Now it takes about 7 hours.",
+    "Kettle Cuisine: slide decks took over 3 hours. Now they take about 10 minutes."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "IBM Hands Tax Prep to Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a28435e0e0c99a0"
+  },
+  {
+   "id": "myclaw-2026-12-17-4",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Phone calls get AI help",
+   "summary": "Hospitals and phone companies are using AI on live calls.",
+   "points": [
+    "Telekom: calls can be translated live in 17 languages. The test is free for 6 months.",
+    "Atlantic Health: AI answers two-thirds of calls on its main line.",
+    "Fewer callers there hang up. The share fell from 8% to 3%."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "IBM Hands Tax Prep to Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a28435e0e0c99a0"
+  },
+  {
+   "id": "myclaw-2026-12-17-5",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI for money worries, and a risk to outside jobs",
+   "summary": "AI is changing both customer help and jobs.",
+   "points": [
+    "Starling Bank spots signs of money trouble and points people to free debt advice.",
+    "EOS used AI on over 130,000 debt cases.",
+    "Westpac may use AI for some work now done by 12,000 overseas contractors, a report says.",
+    "Stoke-on-Trent plans an AI phone line for care by the end of January 2027."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-17",
+   "issueTitle": "IBM Hands Tax Prep to Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a28435e0e0c99a0"
+  },
+  {
+   "id": "superhuman-2026-12-16-1",
+   "type": "main_idea",
+   "topic": "AI & Agents",
+   "headline": "GPT-6.3 Astra can read lips and hear what you type",
+   "summary": "People tested what the new model can learn from sound and video. Many now worry about spying.",
+   "points": [
+    "It worked out handwriting from how a pencil moved.",
+    "It guessed typed words from the sound of the keys, twice.",
+    "It read words reflected in a person’s eyes. The text was made bigger for that test.",
+    "It pieced shredded papers back together.",
+    "It is better at this because it handles sound and video together."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "👀 GPT-6.3 reads lips",
+   "originalUrl": "https://www.superhuman.ai/p/the-godmother-of-ai-voices-support-for-open-ai"
+  },
+  {
+   "id": "superhuman-2026-12-16-2",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Fei-Fei Li wants open AI, with levels",
+   "summary": "Fei-Fei Li is often called the godmother of AI. Li says basic AI models should be shared like roads or water.",
+   "points": [
+    "The idea is called tiered openness.",
+    "Li says this kind of plan has kept science moving and people safe before."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Read Li’s essay",
+     "url": "https://drfeifei.substack.com/p/could-you-patent-the-sun-why-ai-must"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "👀 GPT-6.3 reads lips",
+   "originalUrl": "https://www.superhuman.ai/p/the-godmother-of-ai-voices-support-for-open-ai"
+  },
+  {
+   "id": "superhuman-2026-12-16-3",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Google’s new music AI makes 5-minute songs",
+   "summary": "The model is called Lyria 4. You can change the words after the song is made.",
+   "points": [
+    "It can translate the singing into other languages.",
+    "Each song carries a hidden mark that shows AI made it."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "👀 GPT-6.3 reads lips",
+   "originalUrl": "https://www.superhuman.ai/p/the-godmother-of-ai-voices-support-for-open-ai"
+  },
+  {
+   "id": "superhuman-2026-12-16-4",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Claude now works with Salesforce",
+   "summary": "Sales teams can use their Salesforce data inside Claude. It is open to Team and Enterprise plans.",
+   "points": [
+    "It comes with 37 ready-made sales skills.",
+    "Uses include getting ready for calls and checking deals."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "👀 GPT-6.3 reads lips",
+   "originalUrl": "https://www.superhuman.ai/p/the-godmother-of-ai-voices-support-for-open-ai"
+  },
+  {
+   "id": "superhuman-2026-12-16-5",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Put your next meeting on your iPhone Home Screen",
+   "summary": "Claude can build a small widget that shows your next meeting. You need iOS 26.4 or later.",
+   "points": [
+    "Update the Claude app and connect your calendar.",
+    "Ask Claude to make the widget.",
+    "Tap Allow, then open the app once.",
+    "Hold the Home Screen, then tap Edit, Add Widget and Claude.",
+    "To change it, ask in the chat."
+   ],
+   "prompt": "Make a Home Screen widget for my next meeting. Show the start time, who is coming, the plan, and my top three prep notes from [connected app]. Keep it small and up to date. Add a button that opens the full meeting details in Claude.",
+   "links": [
+    {
+     "label": "Watch the video",
+     "url": "https://www.youtube.com/watch?v=Vyf_xvsn4Os"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "👀 GPT-6.3 reads lips",
+   "originalUrl": "https://www.superhuman.ai/p/the-godmother-of-ai-voices-support-for-open-ai"
+  },
+  {
+   "id": "superhuman-2026-12-16-6",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "More to try: prompt tips and better buttons",
+   "summary": "A few extras from this issue.",
+   "points": [
+    "Addy Osmani shared ten tips for better prompts.",
+    "One prompt helps you improve the buttons on your website."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Website button prompt",
+     "url": "https://promptsarchive.superhuman.ai/p/redesign-your-cta-hierarchy"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "👀 GPT-6.3 reads lips",
+   "originalUrl": "https://www.superhuman.ai/p/the-godmother-of-ai-voices-support-for-open-ai"
+  },
+  {
+   "id": "bloom-2026-12-16-1",
+   "type": "main_idea",
+   "topic": "Ideas & Planning",
+   "headline": "Plan your year in three parts: goals, action, tracking",
+   "summary": "Sahil Bloom shares a simple plan for 2027. You set goals, act on them daily, and check in once a month.",
+   "points": [],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Free planning guide",
+     "url": "https://www.sahilbloom.com/annual-planning"
+    }
+   ],
+   "source": {
+    "name": "Sahil Bloom",
+    "badge": "SB"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "The Annual Planning Guide",
+   "originalUrl": "https://www.sahilbloom.com/newsletter/the-annual-planning-guide"
+  },
+  {
+   "id": "bloom-2026-12-16-2",
+   "type": "action",
+   "topic": "Ideas & Planning",
+   "headline": "Step 1: set big goals and small daily actions",
+   "summary": "Do this once for work and once for your personal life.",
+   "points": [
+    "Pick 1 to 3 Big Goals.",
+    "For each one, add 1 or 2 smaller goals along the way.",
+    "For each smaller goal, choose 1 to 3 daily actions.",
+    "Add 1 or 2 Anti-Goals. These are things you do not want to happen.",
+    "Example: do not spend over 200 nights away from home."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Sahil Bloom",
+    "badge": "SB"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "The Annual Planning Guide",
+   "originalUrl": "https://www.sahilbloom.com/newsletter/the-annual-planning-guide"
+  },
+  {
+   "id": "bloom-2026-12-16-3",
+   "type": "action",
+   "topic": "Ideas & Planning",
+   "headline": "Step 2: use three rules to keep going",
+   "summary": "These rules help you act even on bad days.",
+   "points": [
+    "Have three levels for each habit: best, normal and tiny.",
+    "A tiny effort still counts, because anything above zero adds up.",
+    "Never skip two days in a row.",
+    "To start something new, do it for 30 minutes a day for 30 days."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Sahil Bloom",
+    "badge": "SB"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "The Annual Planning Guide",
+   "originalUrl": "https://www.sahilbloom.com/newsletter/the-annual-planning-guide"
+  },
+  {
+   "id": "bloom-2026-12-16-4",
+   "type": "action",
+   "topic": "Ideas & Planning",
+   "headline": "Step 3: check your path once a month",
+   "summary": "A plane that is off by 1 degree ends up 1 mile off after 60 miles. Small checks stop big misses.",
+   "points": [
+    "Set aside about 30 minutes on the last Friday of the month.",
+    "Ask: do my Big Goals still fit?",
+    "Ask: do my daily actions still match my goals?",
+    "Ask: am I close to an Anti-Goal?"
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Sahil Bloom",
+    "badge": "SB"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "The Annual Planning Guide",
+   "originalUrl": "https://www.sahilbloom.com/newsletter/the-annual-planning-guide"
+  },
+  {
+   "id": "myclaw-2026-12-16-1",
+   "type": "main_idea",
+   "topic": "Robotics & Hardware",
+   "headline": "Driverless trucks now carry IKEA goods in Texas",
+   "summary": "Kodiak made the trip from Dallas to Houston with nobody in the cab. The first run was on December 5.",
+   "points": [
+    "The route is 219 miles long.",
+    "For now it is one truck, driving at night.",
+    "Kodiak has moved about 1,400 IKEA loads since 2022.",
+    "It plans to grow in 2027."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "Driverless Trucks Haul IKEA Freight",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27f151c99a6de4"
+  },
+  {
+   "id": "myclaw-2026-12-16-2",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI helps factories and FedEx spot trouble early",
+   "summary": "Finding problems sooner gives teams more time to act.",
+   "points": [
+    "Jabil: five agents cut a parts shortage check from about 5 days to under 1.",
+    "They looked at 19,900 parts and flagged 456.",
+    "FedEx: 13 weather experts warn of storms up to 72 hours ahead.",
+    "FedEx is still building its AI agent system."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "Driverless Trucks Haul IKEA Freight",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27f151c99a6de4"
+  },
+  {
+   "id": "myclaw-2026-12-16-3",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI agents can prepare payments and find gifts",
+   "summary": "Two companies let agents do more, but within limits.",
+   "points": [
+    "Nubank: outside agents can see the data you choose and get payments ready.",
+    "You must approve each payment. Agents cannot send money to people.",
+    "John Lewis: a gift helper in ChatGPT searches over 300,000 products."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "Driverless Trucks Haul IKEA Freight",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27f151c99a6de4"
+  },
+  {
+   "id": "myclaw-2026-12-16-4",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Many AI agents run commands with nobody checking",
+   "summary": "Security firm Bloom looked at more than 10,000 computers. The data comes only from its own customers.",
+   "points": [
+    "Agents ran over half of all commands.",
+    "1 in 5 agent sessions never asked for permission.",
+    "On 1 in 14 computers with agents, one did something harmful without approval."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "Driverless Trucks Haul IKEA Freight",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27f151c99a6de4"
+  },
+  {
+   "id": "myclaw-2026-12-16-5",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Florida asks Meta about AI that reads texts",
+   "summary": "The state sent Meta a legal order for information. It joins a group of states led by Montana.",
+   "points": [
+    "The group is also looking at use by children.",
+    "Meta says safety is a top priority.",
+    "No one has been found at fault so far."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-16",
+   "issueTitle": "Driverless Trucks Haul IKEA Freight",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27f151c99a6de4"
+  },
+  {
+   "id": "puri-2026-12-15-1",
+   "type": "main_idea",
+   "topic": "Ideas & Planning",
+   "headline": "Do not let AI take the joy out of thinking",
+   "summary": "Shaan Puri asks who will still read, write and think now that AI can do it. Shaan says we lose joy and growth if we never do the hard work.",
+   "points": [],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Shaan Puri",
+    "badge": "SP"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "5 Tweet Tuesday - November 15, 2026",
+   "originalUrl": "https://shaan.beehiiv.com/p/5-tweet-tuesday-november-15-2026"
+  },
+  {
+   "id": "puri-2026-12-15-2",
+   "type": "takeaways",
+   "topic": "Ideas & Planning",
+   "headline": "Great makers fall in love with simple things",
+   "summary": "Simple objects shaped some famous products.",
+   "points": [
+    "Jony Ive loved a Braun juicer with no on/off button. You just press the orange.",
+    "Elon Musk studied a Hot Wheels car. Tesla then cut 70 metal parts down to 1.",
+    "Yves Saint Laurent admired blue jeans most.",
+    "Steve Jobs loved bicycles. He called the computer a bicycle for the mind."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Shaan Puri",
+    "badge": "SP"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "5 Tweet Tuesday - November 15, 2026",
+   "originalUrl": "https://shaan.beehiiv.com/p/5-tweet-tuesday-november-15-2026"
+  },
+  {
+   "id": "ferriss-2026-12-15-1",
+   "type": "main_idea",
+   "topic": "Science & Bio",
+   "headline": "Tim Ferriss says a one-day brain treatment eased his anxiety",
+   "summary": "Tim says his anxiety was gone for about 4 months after a single day of treatment. This is his own story, not proof it works for all.",
+   "points": [
+    "He talks with Dr. Jonathan Downar, who has used this method since 2010.",
+    "The method is called TMS. It sends magnetic pulses to the brain.",
+    "Dr. Downar has overseen care for more than 5,000 patients."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Tim Ferriss",
+    "badge": "TF"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "New from Tim — \"A Single-Day Treatment That Eliminated My Anxiety for ~4 Months — Dr. Jonathan Downar on The Future of Treating (and Possibly Preventing) Depression, Anxiety, and More\"",
+   "originalUrl": "https://tim.blog/2026/12/10/jonathan-downar/"
+  },
+  {
+   "id": "myclaw-2026-12-15-1",
+   "type": "main_idea",
+   "topic": "AI & Agents",
+   "headline": "WhatsApp shuts out rival AI agents",
+   "summary": "From December 14, general AI agents such as Instinct and Twin no longer work on WhatsApp in most countries.",
+   "points": [
+    "They still work in Europe, Brazil and Turkey, where officials stepped in.",
+    "The startups are sending users to their own apps."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "WhatsApp Shuts Out Rival Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a0792d64f93c"
+  },
+  {
+   "id": "myclaw-2026-12-15-2",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "A hacker used AI to break into 81 government servers",
+   "summary": "The attack hit 65 US public bodies in under 13 hours. Security firm Infrawatch found it.",
+   "points": [
+    "It happened on December 9 and 10.",
+    "That was one day after Microsoft fixed the flaw.",
+    "The AI ran at least 928 tasks."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "WhatsApp Shuts Out Rival Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a0792d64f93c"
+  },
+  {
+   "id": "myclaw-2026-12-15-3",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "A hacker stole 329 AI keys from PostHog",
+   "summary": "The keys let apps use AI services. They had been stored as plain text.",
+   "points": [
+    "The hacker also saw 321 names and emails.",
+    "It happened from December 6 to 8.",
+    "PostHog says under 0.5% of its customer groups were affected."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "WhatsApp Shuts Out Rival Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a0792d64f93c"
+  },
+  {
+   "id": "myclaw-2026-12-15-4",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI told shoppers to wait, and sales fell",
+   "summary": "Lovesac says AI helpers told people to wait for its 40% off sales.",
+   "points": [
+    "Its sales fell 12.5% to $131.5 million.",
+    "The company also blamed its prices and website changes."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "WhatsApp Shuts Out Rival Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a0792d64f93c"
+  },
+  {
+   "id": "myclaw-2026-12-15-5",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Banks and Microsoft let AI talk to customers",
+   "summary": "AI helpers now answer questions and even sell.",
+   "points": [
+    "UniCredit in Poland: AI answered over 120,000 questions. It solved 75% of chats without staff.",
+    "ING: a payment helper is due in the Netherlands in early 2027.",
+    "Microsoft: orders after an AI quote had 6.2 seats on average. Normal online orders had 2.2."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "WhatsApp Shuts Out Rival Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a0792d64f93c"
+  },
+  {
+   "id": "myclaw-2026-12-15-6",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI wins in law, health and art",
+   "summary": "Three smaller stories from this issue.",
+   "points": [
+    "Shuman Legal: it handles 35% more cases a month, and sales rose 12%.",
+    "Labcorp: you can link your lab results to ChatGPT, and unlink them later.",
+    "James Greig’s AI agents won a $15,000 art grant."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "WhatsApp Shuts Out Rival Agents",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a0792d64f93c"
+  },
+  {
+   "id": "exploding-2026-12-15-1",
+   "type": "main_idea",
+   "topic": "Business & Markets",
+   "headline": "AI for company lawyers is growing fast",
+   "summary": "Eudia makes AI for legal teams inside big companies. It handles about 90% of the tasks they repeat.",
+   "points": [
+    "Eudia raised $105 million in February 2025.",
+    "The legal tech market may grow from $31.1 billion to $69.7 billion by 2033.",
+    "Rival Harvey has raised $1.55 billion in total."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Exploding Topics",
+    "badge": "ET"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "ET: December 15th 2026",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a04e102cb9a2"
+  },
+  {
+   "id": "exploding-2026-12-15-2",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Software saves truck companies hours of billing",
+   "summary": "Alvys helps truck firms run their business in one place.",
+   "points": [
+    "It has over 3,000 clients.",
+    "It can save up to 8 hours of billing work a week.",
+    "It raised $40 million.",
+    "AI that spots repairs early can save $2,500 per truck each year."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Exploding Topics",
+    "badge": "ET"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "ET: December 15th 2026",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a04e102cb9a2"
+  },
+  {
+   "id": "exploding-2026-12-15-3",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "More parents track baby “wake windows”",
+   "summary": "A wake window is how long a baby stays awake between sleeps. For a newborn, it is about 45 to 60 minutes.",
+   "points": [
+    "Searches for the term grew 347% in 5 years.",
+    "Over 5 million families use the Huckleberry app.",
+    "Some research says too much tracking can make parents more worried."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Exploding Topics",
+    "badge": "ET"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "ET: December 15th 2026",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a04e102cb9a2"
+  },
+  {
+   "id": "exploding-2026-12-15-4",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Test software for security early, not at the end",
+   "summary": "This idea is called Shift Left Security. You look for weak spots while you build.",
+   "points": [
+    "Problems found early cost less to fix.",
+    "About 40% of teams scan their own code.",
+    "About 31% check code they got from others.",
+    "About 29% test the app while it runs."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Exploding Topics",
+    "badge": "ET"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "ET: December 15th 2026",
+   "originalUrl": "https://mail.google.com/mail/#all/1a27a04e102cb9a2"
+  },
+  {
+   "id": "superhuman-2026-12-15-1",
+   "type": "main_idea",
+   "topic": "AI & Agents",
+   "headline": "Talk to your Mac and ChatGPT does the work",
+   "summary": "OpenAI launched Skydive, a tool that controls your Mac by voice. It says this is at least 10 times faster than before.",
+   "points": [
+    "It is for ChatGPT Pro users.",
+    "It is not in some European countries yet."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Meet Skydive",
+     "url": "https://openai.com/index/meet-skydive/"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "📱 Claude brings vibe coding to your phone",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-skydive-controls-your-computer-at-lightning-speed"
+  },
+  {
+   "id": "superhuman-2026-12-15-2",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Claude can build widgets for your phone",
+   "summary": "Tell Claude what you want to see, and it makes a small Home Screen tool. This is an early test version.",
+   "points": [
+    "It works on Pro, Max and Ultra plans.",
+    "Google also has a new Gemini agent that keeps everything in one long chat."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "How to make a widget",
+     "url": "https://claude.com/resources/articles/make-widgets"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "📱 Claude brings vibe coding to your phone",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-skydive-controls-your-computer-at-lightning-speed"
+  },
+  {
+   "id": "superhuman-2026-12-15-3",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Uber staff have built over 30,000 apps with AI",
+   "summary": "Any worker can use a tool called Vibe to make apps for work. You do not need to be a coder.",
+   "points": [
+    "It links to company data in a safe way.",
+    "A person must approve risky actions.",
+    "Stripe has a similar tool. Its 3,000 users made 12,000 test apps.",
+    "Building apps is easy. Keeping them safe is the hard part."
+   ],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Read Uber’s post",
+     "url": "https://www.uber.com/us/en/blog/ai-vibe-coding/"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "📱 Claude brings vibe coding to your phone",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-skydive-controls-your-computer-at-lightning-speed"
+  },
+  {
+   "id": "superhuman-2026-12-15-4",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Turn a sketch into a website",
+   "summary": "Draw your page on paper and let ChatGPT build it.",
+   "points": [
+    "In ChatGPT, open Work and choose Astra.",
+    "Upload your sketch, logo and colors.",
+    "Look at it on both computer and phone.",
+    "Ask for small changes, one by one.",
+    "Check links, ease of use and errors before you share it."
+   ],
+   "prompt": "Turn this sketch into a web page for [product or company]. Keep the same layout. Make the spacing and text look better. Build it with [HTML, CSS and JavaScript, or another tool]. Use [brand colors and fonts]. It must work well on computers, tablets and phones. Include [sections]. Make menus and buttons easy for everyone to use. Keep the code tidy and ready to launch.",
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "📱 Claude brings vibe coding to your phone",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-skydive-controls-your-computer-at-lightning-speed"
+  },
+  {
+   "id": "superhuman-2026-12-15-5",
+   "type": "takeaways",
+   "topic": "Ideas & Planning",
+   "headline": "Let the AI interview you, and aim high",
+   "summary": "Two tips from people who use AI every day.",
+   "points": [
+    "Thariq Shihipar gives the agent a plan, then lets it ask him questions.",
+    "Tobi Lütke says to give AI very big goals."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "📱 Claude brings vibe coding to your phone",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-skydive-controls-your-computer-at-lightning-speed"
+  },
+  {
+   "id": "superhuman-2026-12-15-6",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Prompt: find sales deals that are in danger",
+   "summary": "This ready-made prompt checks your list of sales deals. It points out the ones you may lose.",
+   "points": [],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Get the prompt",
+     "url": "https://promptsarchive.superhuman.ai/p/audit-my-pipeline-for-sales-deals-at-risk"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-15",
+   "issueTitle": "📱 Claude brings vibe coding to your phone",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-skydive-controls-your-computer-at-lightning-speed"
+  },
+  {
+   "id": "superhuman-2026-12-14-1",
+   "type": "main_idea",
+   "topic": "AI & Agents",
+   "headline": "OpenAI launches GPT-6.3 Astra",
+   "summary": "The new model can follow movement in video and hear sound. It ranks second on one well-known AI list.",
+   "points": [
+    "Claude Fable 5.2 is still first on that list.",
+    "Plus, Pro and Business users get 3 times more use."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "🌩️ GPT-6.3 Astra steals Neon's thunder",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-gpt-6-3-astra-is-here-racking-up-over-18m-views"
+  },
+  {
+   "id": "superhuman-2026-12-14-2",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "How to get the best from GPT-6.3 Astra",
+   "summary": "OpenAI shared tips for using the new model.",
+   "points": [
+    "Use low or medium effort for most tasks.",
+    "Give it fewer rules and more room to try things.",
+    "For huge projects, it can work for up to 24 hours. This is only in Codex."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "🌩️ GPT-6.3 Astra steals Neon's thunder",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-gpt-6-3-astra-is-here-racking-up-over-18m-views"
+  },
+  {
+   "id": "superhuman-2026-12-14-3",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "Meta built one AI model of the human brain",
+   "summary": "It learned from over 100,000 hours of public brain recordings. They came from 526 studies.",
+   "points": [
+    "It helps show when and where the brain handles information."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "🌩️ GPT-6.3 Astra steals Neon's thunder",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-gpt-6-3-astra-is-here-racking-up-over-18m-views"
+  },
+  {
+   "id": "superhuman-2026-12-14-4",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "An Anthropic founder plans a big gift to US children",
+   "summary": "Tom Brown and his wife plan to give away nearly 20 million Anthropic shares.",
+   "points": [
+    "The shares are for children born in the US between 2022 and 2026.",
+    "He thinks everyone should gain from AI."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "🌩️ GPT-6.3 Astra steals Neon's thunder",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-gpt-6-3-astra-is-here-racking-up-over-18m-views"
+  },
+  {
+   "id": "superhuman-2026-12-14-5",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Build a research helper with Exa",
+   "summary": "Exa is an AI search tool. It can gather facts and list where they came from.",
+   "points": [
+    "Describe what you want to find.",
+    "Say what details, sources and dates you need.",
+    "Ask for a table with sources.",
+    "Fix the request and run it again.",
+    "Link it to ChatGPT or Claude and use it each week."
+   ],
+   "prompt": "Find 5 startups that build AI infrastructure. The founders must have been in Y Combinator. Each one must have launched a tool for developers in the past year.",
+   "links": [
+    {
+     "label": "Get Exa",
+     "url": "https://exa.ai/mcp"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "🌩️ GPT-6.3 Astra steals Neon's thunder",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-gpt-6-3-astra-is-here-racking-up-over-18m-views"
+  },
+  {
+   "id": "superhuman-2026-12-14-6",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "A top mathematician says humans are no longer the center",
+   "summary": "Terence Tao says people are not the only great thinkers anymore. Other AI stories spread online too.",
+   "points": [
+    "One person says Claude helped save $6,500 on a terrace roof.",
+    "Selfies with ChatGPT are a new trend."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "🌩️ GPT-6.3 Astra steals Neon's thunder",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-gpt-6-3-astra-is-here-racking-up-over-18m-views"
+  },
+  {
+   "id": "superhuman-2026-12-14-7",
+   "type": "action",
+   "topic": "Tutorials & Prompts",
+   "headline": "Prompt: write a set of cold emails",
+   "summary": "A cold email goes to someone you do not know yet. This prompt helps you write a few in a row.",
+   "points": [],
+   "prompt": null,
+   "links": [
+    {
+     "label": "Get the prompt",
+     "url": "https://promptsarchive.superhuman.ai/p/write-a-cold-email-sequence"
+    }
+   ],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "🌩️ GPT-6.3 Astra steals Neon's thunder",
+   "originalUrl": "https://www.superhuman.ai/p/openai-s-gpt-6-3-astra-is-here-racking-up-over-18m-views"
+  },
+  {
+   "id": "myclaw-2026-12-14-1",
+   "type": "main_idea",
+   "topic": "Business & Markets",
+   "headline": "Goldman Sachs may hire fewer junior bankers",
+   "summary": "Bloomberg says the bank is talking about hiring at least 10% fewer. Nothing is final.",
+   "points": [
+    "Goldman says its summer hiring has not really changed."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "Goldman Weighs Fewer Junior Hires",
+   "originalUrl": "https://mail.google.com/mail/#all/1a274bca4ded2f1d"
+  },
+  {
+   "id": "myclaw-2026-12-14-2",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI is joining the hiring process",
+   "summary": "Companies are using AI to handle many job seekers.",
+   "points": [
+    "DHL: a test lets AI do the first interview. One time, 2,000 people applied for 50 jobs.",
+    "Microsoft: starting a background check took 19 hours. Now it takes about 2.",
+    "UnitedHealth: its law firms must now use an AI tool. Lawyers still check the work."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "Goldman Weighs Fewer Junior Hires",
+   "originalUrl": "https://mail.google.com/mail/#all/1a274bca4ded2f1d"
+  },
+  {
+   "id": "myclaw-2026-12-14-3",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI handles more chats, home sales and shop visits",
+   "summary": "Four companies shared results. Some come from early tests.",
+   "points": [
+    "T-Mobile: 80% of its AI chats end without a person.",
+    "Keith: 45 agents do about 70% of the legal work for home sales.",
+    "Lowe’s: cameras tell staff when shoppers need help. Sales rose 0.6 points at 500 stores.",
+    "Edible: AI delivery now reaches up to 70 miles, not 15."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "Goldman Weighs Fewer Junior Hires",
+   "originalUrl": "https://mail.google.com/mail/#all/1a274bca4ded2f1d"
+  },
+  {
+   "id": "myclaw-2026-12-14-4",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI cuts wasted trips and research time",
+   "summary": "More early wins from smaller firms.",
+   "points": [
+    "Market Express: trucks drive 20% fewer empty miles.",
+    "Apex Leaders: AI saved about 3,000 hours in 10 months.",
+    "Celanese: deals from its AI helper grew 35%. It did not share the dollar amount."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "Goldman Weighs Fewer Junior Hires",
+   "originalUrl": "https://mail.google.com/mail/#all/1a274bca4ded2f1d"
+  },
+  {
+   "id": "myclaw-2026-12-14-5",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "A criminal’s AI agent spent 54 hours inside a finance firm",
+   "summary": "Security firm Group-IB says the agent reached 15.6 million records.",
+   "points": [
+    "Group-IB counted 54 finance groups hit from August to early December.",
+    "It counted only 1 in the first half of the year."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "MyClaw",
+    "badge": "MC"
+   },
+   "date": "2026-12-14",
+   "issueTitle": "Goldman Weighs Fewer Junior Hires",
+   "originalUrl": "https://mail.google.com/mail/#all/1a274bca4ded2f1d"
+  },
+  {
+   "id": "superhuman-2026-12-13-1",
+   "type": "main_idea",
+   "topic": "Science & Bio",
+   "headline": "NASA’s new space telescope sends its first pictures",
+   "summary": "The Nancy Grace Roman telescope shows a huge part of space in fine detail.",
+   "points": [],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-13",
+   "issueTitle": "🌌 NASA's Roman telescope returns first images",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-nasa-s-nancy-grace-roman-telescope-returns-first-images"
+  },
+  {
+   "id": "superhuman-2026-12-13-2",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "A brain implant helped six people with severe depression",
+   "summary": "Other treatments had not worked for them. All six reportedly got much better within 8 weeks.",
+   "points": [
+    "Their depression scores fell by at least half.",
+    "Five of them had almost no signs left.",
+    "We do not know yet if it is safe for many years."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-13",
+   "issueTitle": "🌌 NASA's Roman telescope returns first images",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-nasa-s-nancy-grace-roman-telescope-returns-first-images"
+  },
+  {
+   "id": "superhuman-2026-12-13-3",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "A deep-sea anglerfish is filmed eating for the first time",
+   "summary": "Scientists filmed the fish on a research ship. A smaller fish touched it, and it snapped.",
+   "points": [
+    "They saw this happen only once.",
+    "It still shows how the fish eats in the deep sea."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-13",
+   "issueTitle": "🌌 NASA's Roman telescope returns first images",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-nasa-s-nancy-grace-roman-telescope-returns-first-images"
+  },
+  {
+   "id": "superhuman-2026-12-13-4",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "A machine could make stem cells from your own blood",
+   "summary": "Stem cells can turn into other kinds of cells. Cellino built a system called Nebula to grow them.",
+   "points": [
+    "AI picks the healthy cells.",
+    "Lasers remove the rest.",
+    "It is not approved for patients yet."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-13",
+   "issueTitle": "🌌 NASA's Roman telescope returns first images",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-nasa-s-nancy-grace-roman-telescope-returns-first-images"
+  },
+  {
+   "id": "superhuman-2026-12-13-5",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "China shows a fast craft that flies just above the sea",
+   "summary": "It is called Haiyan. It flies about 3 feet above the water at 112 mph.",
+   "points": [
+    "It does not need an airport or a runway.",
+    "How far it can go is not known.",
+    "Rough seas could be a problem."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-13",
+   "issueTitle": "🌌 NASA's Roman telescope returns first images",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-nasa-s-nancy-grace-roman-telescope-returns-first-images"
+  },
+  {
+   "id": "superhuman-2026-12-13-6",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "New hope for grey hair and fungus infections",
+   "summary": "Both ideas are still being studied.",
+   "points": [
+    "Some grey hairs can get their color back. No treatment is proven yet.",
+    "A natural substance makes a harmful fungus weaker in the lab."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-13",
+   "issueTitle": "🌌 NASA's Roman telescope returns first images",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-nasa-s-nancy-grace-roman-telescope-returns-first-images"
+  },
+  {
+   "id": "superhuman-2026-12-13-7",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "New gadgets: a kids’ phone and silent typing",
+   "summary": "A few new devices from this issue.",
+   "points": [
+    "Freckle: a phone for ages 7 to 13 with no web, app store or social media.",
+    "Telepath: clip it to your glasses and move your lips to type.",
+    "Peak Design: a thin 5,000mAh phone battery with a stand. It is coming soon.",
+    "Sudo: plays music without using your phone."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-13",
+   "issueTitle": "🌌 NASA's Roman telescope returns first images",
+   "originalUrl": "https://www.superhuman.ai/p/sunday-special-nasa-s-nancy-grace-roman-telescope-returns-first-images"
+  },
+  {
+   "id": "superhuman-2026-12-12-1",
+   "type": "main_idea",
+   "topic": "Robotics & Hardware",
+   "headline": "A brain-controlled robot arm lets a man feed himself",
+   "summary": "A man with paralysis used Neuralink’s robot arm to eat at Thanksgiving. He had not fed himself in nine years.",
+   "points": [
+    "The arm is now 10 times faster.",
+    "It moves at about 2 meters per second.",
+    "Neuralink is improving it with data from tests at home."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "🤖 Eric Trump's robot startup is imploding",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-eric-trump-backed-robot-startup-implodes"
+  },
+  {
+   "id": "superhuman-2026-12-12-2",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "A robot startup backed by Eric Trump is in trouble",
+   "summary": "Foundation’s CEO, Sankaet Pathak, fired co-founder Mike LeBlanc. LeBlanc is now suing.",
+   "points": [
+    "CNBC says LeBlanc had pushed Pathak to pay back a $4.6 million company loan.",
+    "Foundation has missed paying its workers.",
+    "It has looked for emergency money."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "🤖 Eric Trump's robot startup is imploding",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-eric-trump-backed-robot-startup-implodes"
+  },
+  {
+   "id": "superhuman-2026-12-12-3",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "Apple may launch a home robot in 2027",
+   "summary": "A report says Apple is making a screen on a moving arm.",
+   "points": [
+    "The screen is nine inches wide.",
+    "It can turn all the way around and follow you.",
+    "It could join in when people talk."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "🤖 Eric Trump's robot startup is imploding",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-eric-trump-backed-robot-startup-implodes"
+  },
+  {
+   "id": "superhuman-2026-12-12-4",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "Robots fight, dance and deliver parcels",
+   "summary": "Three robot videos people are talking about.",
+   "points": [
+    "SpaceX staff watched robots fight. People controlled them from afar.",
+    "Amazon is testing four-legged delivery robots in Austin. A human watches over them.",
+    "Six robots danced at a tech event in Beijing while a seventh was the DJ."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "🤖 Eric Trump's robot startup is imploding",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-eric-trump-backed-robot-startup-implodes"
+  },
+  {
+   "id": "superhuman-2026-12-12-5",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "Robot business: Anthropic, Waymo and drones",
+   "summary": "Quick news from robot companies.",
+   "points": [
+    "Anthropic may be working on robots. A deleted job ad gave a hint.",
+    "Wing and DoorDash plan drone delivery in 7 more cities in 2027.",
+    "Waymo is said to be in talks to sell $500 million in staff shares.",
+    "That would value Waymo at $140 billion."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "🤖 Eric Trump's robot startup is imploding",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-eric-trump-backed-robot-startup-implodes"
+  },
+  {
+   "id": "superhuman-2026-12-12-6",
+   "type": "takeaways",
+   "topic": "Robotics & Hardware",
+   "headline": "Robot of the week: a home hub that watches your life",
+   "summary": "Autonomy’s NX1 keeps track of your email, money, health and home cameras.",
+   "points": [
+    "It can count calories from a photo of your meal.",
+    "It starts shipping this month."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Superhuman AI",
+    "badge": "SH"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "🤖 Eric Trump's robot startup is imploding",
+   "originalUrl": "https://www.superhuman.ai/p/robotics-special-eric-trump-backed-robot-startup-implodes"
+  },
+  {
+   "id": "contrary-2026-12-12-1",
+   "type": "main_idea",
+   "topic": "Business & Markets",
+   "headline": "Four tech giants spent over $720 billion on AI this year",
+   "summary": "Microsoft, Alphabet, Amazon and Meta are building huge data centers. They are borrowing to help pay for it.",
+   "points": [
+    "Their businesses brought in $556 billion in cash in 2025.",
+    "AI building made up about a fifth of recent US growth.",
+    "Spare cash may drop to between $75 billion and $95 billion. It was $200 billion in 2025."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "Announcing the 2026 Cutting Edges Report",
+   "originalUrl": "https://contraryresearch.substack.com/p/announcing-the-2026-cutting-edges"
+  },
+  {
+   "id": "contrary-2026-12-12-2",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "AI has created more job ads than job cuts so far",
+   "summary": "US firms posted about 640,000 AI jobs from 2023 to 2025. They blamed AI for 193,000 job cuts.",
+   "points": [
+    "The cuts run up to October 2026.",
+    "Trades such as electricians added 279,000 jobs.",
+    "Ads for senior jobs rose 18% in a year.",
+    "Ads for starter jobs fell 6%."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "Announcing the 2026 Cutting Edges Report",
+   "originalUrl": "https://contraryresearch.substack.com/p/announcing-the-2026-cutting-edges"
+  },
+  {
+   "id": "contrary-2026-12-12-3",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Fewer people click through from Google",
+   "summary": "AI answers are changing how people use the web.",
+   "points": [
+    "Search visits to 10,000 US sites fell 13.2% in two years.",
+    "With an AI answer shown, people clicked a result 8% of the time.",
+    "Without one, they clicked 15% of the time."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "Announcing the 2026 Cutting Edges Report",
+   "originalUrl": "https://contraryresearch.substack.com/p/announcing-the-2026-cutting-edges"
+  },
+  {
+   "id": "contrary-2026-12-12-4",
+   "type": "takeaways",
+   "topic": "AI & Agents",
+   "headline": "Many AI test scores are not very reliable",
+   "summary": "A review looked at 445 tests used to compare AI models. Only 16% used proper statistics.",
+   "points": [
+    "In February 2026, OpenAI stopped sharing scores from one popular coding test after a review."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "Announcing the 2026 Cutting Edges Report",
+   "originalUrl": "https://contraryresearch.substack.com/p/announcing-the-2026-cutting-edges"
+  },
+  {
+   "id": "contrary-2026-12-12-5",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "OpenAI misses its sales goals",
+   "summary": "Sales grew just 3% in November. Its business product was 42% behind its goal.",
+   "points": [
+    "Some large customers spent less.",
+    "OpenAI hopes GPT-6.3 Astra will help."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "Announcing the 2026 Cutting Edges Report",
+   "originalUrl": "https://contraryresearch.substack.com/p/announcing-the-2026-cutting-edges"
+  },
+  {
+   "id": "contrary-2026-12-12-6",
+   "type": "takeaways",
+   "topic": "Science & Bio",
+   "headline": "OpenAI says AI solved another old math problem",
+   "summary": "Its models say a famous idea about four-dimensional shapes is wrong. Experts have only begun to check the work.",
+   "points": [
+    "The papers are 465 pages long.",
+    "Separately, US officials may limit AI research on secret codes."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "Announcing the 2026 Cutting Edges Report",
+   "originalUrl": "https://contraryresearch.substack.com/p/announcing-the-2026-cutting-edges"
+  },
+  {
+   "id": "contrary-2026-12-12-7",
+   "type": "takeaways",
+   "topic": "Business & Markets",
+   "headline": "Tech deals and rules: what changed",
+   "summary": "Short updates from around the world.",
+   "points": [
+    "Nscale dropped its $1.7 billion plan to buy Anyscale.",
+    "It also paused work on a data center for Anthropic.",
+    "The UK will ban social media for under-16s from May 26, 2027.",
+    "Meta will stop asking local officials to keep data center plans secret."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "Announcing the 2026 Cutting Edges Report",
+   "originalUrl": "https://contraryresearch.substack.com/p/announcing-the-2026-cutting-edges"
+  },
+  {
+   "id": "contrary-2026-12-12-8",
+   "type": "action",
+   "topic": "Business & Markets",
+   "headline": "Three companies worth knowing",
+   "summary": "Contrary Research wrote a report on each of these.",
+   "points": [
+    "Thatch: gives workers money to choose their own health plan.",
+    "Neros: makes low-cost drones for the US military with no Chinese parts.",
+    "Kalshi: lets people trade on what will happen in the real world."
+   ],
+   "prompt": null,
+   "links": [],
+   "source": {
+    "name": "Contrary Research",
+    "badge": "CR"
+   },
+   "date": "2026-12-12",
+   "issueTitle": "Announcing the 2026 Cutting Edges Report",
+   "originalUrl": "https://contraryresearch.substack.com/p/announcing-the-2026-cutting-edges"
+  }
+ ]
+}
