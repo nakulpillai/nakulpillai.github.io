@@ -139,10 +139,9 @@
    "id": "superhuman-2026-12-21-7",
    "type": "action",
    "topic": "Tutorials & Prompts",
-   "headline": "Four AI tools to try, plus a weekly planning prompt",
-   "summary": "These tools cover voice typing, AI agent tests and day planning.",
+   "headline": "Three AI tools to try, plus a weekly planning prompt",
+   "summary": "These tools cover AI agent tests, AI voices and day planning.",
    "points": [
-    "Granola: free voice typing with no limit.",
     "Hue: test AI agents in fake Gmail and Slack accounts.",
     "Muse Realtime Voice: over 200 voices.",
     "Morgen: plan your day from ChatGPT or Claude."
@@ -1567,11 +1566,10 @@
    "id": "superhuman-2026-12-16-6",
    "type": "action",
    "topic": "Tutorials & Prompts",
-   "headline": "More to try: prompt tips, AI tools and better buttons",
+   "headline": "More to try: prompt tips and better buttons",
    "summary": "A few extras from this issue.",
    "points": [
     "Addy Osmani shared ten tips for better prompts.",
-    "OpenArt now has a desktop app.",
     "One prompt helps you improve the buttons on your website."
    ],
    "prompt": null,

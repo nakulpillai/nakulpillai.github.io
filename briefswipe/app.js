@@ -56,15 +56,7 @@ function cardView(card) {
         card.links.length ? el('div', { class: 'links' }, ...card.links.map((l) => external(l.url, l.label))) : null),
       el('div', { class: 'actions' },
         el('button', { class: 'save', onclick: () => toggleSaved(card) }),
-        el('button', { onclick: () => copy(asText(card), 'Card copied') }, 'Copy'),
-        external(card.originalUrl, inGmail(card) ? 'Gmail' : 'Original'),
-        el('button', { class: 'done', onclick: () => markRead(card) }))));
-}
-
-function asText(card) {
-  return [card.headline, card.summary, card.points.map((p) => `• ${p}`).join('\n'), card.prompt && `Prompt: ${card.prompt}`,
-    card.links.map((l) => `${l.label}: ${l.url}`).join('\n'),
-    `${card.source.name}, ${formatDate(card.date)}${inGmail(card) ? '' : `\n${card.originalUrl}`}`].filter(Boolean).join('\n\n');
+        external(card.originalUrl, inGmail(card) ? 'Gmail' : 'Original'))));
 }
 
 // Updates buttons and labels in place, so the feed never jumps.
@@ -76,7 +68,6 @@ function refresh(card) {
     save.textContent = isSaved ? '★ Saved' : '☆ Save';
     save.setAttribute('aria-pressed', isSaved);
     view.querySelector('.read-label').textContent = read.has(card.id) ? 'Read' : '';
-    view.querySelector('.done').textContent = read.has(card.id) ? 'Mark unread' : 'Done, next';
   }
 }
 function refreshCounts() {
@@ -132,15 +123,12 @@ function toggleSaved(card) {
   refreshCounts();
   toast(on ? 'Saved' : 'Removed from saved');
 }
+// A card counts as read once you swipe away from it. The last card counts when you reach it.
 function markRead(card) {
-  const on = !read.has(card.id);
-  read.set(card.id, on);
+  if (read.has(card.id)) return;
+  read.set(card.id, true);
   refresh(card);
   refreshCounts();
-  if (!on) return;
-  if (index < shown.length - 1) goTo(index + 1);
-  else if (unreadOnly) render();
-  else toast('That was the last card');
 }
 async function copy(text, message) {
   try { await navigator.clipboard.writeText(text); toast(message); } catch { toast('Copying is blocked in this browser'); }
@@ -153,10 +141,10 @@ function toast(message) {
   toastTimer = setTimeout(() => $('toast').classList.remove('show'), 1600);
 }
 
-// One panel lists either every card or only the saved ones.
-function openList(kind) {
-  const list = kind === 'saved' ? cards.filter((c) => saved.has(c.id)) : cards;
-  $('list-title').textContent = kind === 'saved' ? 'Saved cards' : 'All cards';
+// Lists the saved cards.
+function openSaved() {
+  const list = cards.filter((c) => saved.has(c.id));
+  $('list-title').textContent = 'Saved cards';
   const rows = [];
   let issue;
   for (const card of list) {
@@ -164,7 +152,7 @@ function openList(kind) {
     if (key !== issue) rows.push(el('h3', {}, issue = key));
     const row = el('div', { class: `row${read.has(card.id) ? ' read' : ''}` },
       el('button', { class: 'go', onclick: () => jumpTo(card) }, card.headline),
-      kind === 'saved' ? el('button', { class: 'pill', 'aria-label': `Remove ${card.headline}`, onclick: () => { toggleSaved(card); openList('saved'); } }, 'Remove') : null);
+      el('button', { class: 'pill', 'aria-label': `Remove ${card.headline}`, onclick: () => { toggleSaved(card); openSaved(); } }, 'Remove'));
     rows.push(row);
   }
   $('list').replaceChildren(...(rows.length ? rows : [el('p', {}, 'Nothing saved yet. Tap Save on a card to keep it here.')]));
@@ -179,7 +167,11 @@ function jumpTo(card) {
 
 feed.addEventListener('scroll', () => {
   const i = Math.round(feed.scrollTop / feed.clientHeight);
-  if (i !== index && shown[i]) { index = i; refreshPosition(); }
+  if (i === index || !shown[i]) return;
+  markRead(shown[index]);
+  index = i;
+  if (i === shown.length - 1) markRead(shown[i]);
+  refreshPosition();
 }, { passive: true });
 // Turning the phone changes the card height; stay on the same card.
 let height = 0;
@@ -191,8 +183,7 @@ new ResizeObserver(() => {
 $('prev').onclick = () => goTo(index - 1);
 $('next').onclick = () => goTo(index + 1);
 $('unread-toggle').onclick = () => setUnreadOnly(!unreadOnly);
-$('open-browse').onclick = () => openList('all');
-$('open-saved').onclick = () => openList('saved');
+$('open-saved').onclick = () => openSaved();
 $('close-list').onclick = () => $('list-dialog').close();
 $('list-dialog').onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 
@@ -204,7 +195,7 @@ document.addEventListener('keydown', (e) => {
   const run = {
     ArrowDown: () => goTo(index + 1), j: () => goTo(index + 1), ' ': () => goTo(index + (e.shiftKey ? -1 : 1)),
     ArrowUp: () => goTo(index - 1), k: () => goTo(index - 1),
-    s: () => toggleSaved(shown[index]), b: () => openList('saved'),
+    s: () => toggleSaved(shown[index]), b: () => openSaved(),
   }[e.key];
   if (run) { e.preventDefault(); if (!e.repeat) run(); }
 });
