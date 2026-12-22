@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
 import { cleanUrl, prepareText, htmlToText } from '../clean.mjs';
-import { checkCard } from '../checks.mjs';
+import { checkCard, checkPage } from '../checks.mjs';
 import { jsonSchema } from '../schema.mjs';
 import { buildIssue, summarize, mergeCards } from '../summarize.mjs';
 
@@ -127,6 +127,15 @@ test('a bad card gets one repair, then is left out', () =>
 
 test('a cut-off or refused reply saves nothing', () =>
   withFakeClaude([{ cards: [draft()], stop: 'max_tokens' }], (client) => assert.rejects(summarize(client, issue), /max_tokens/)));
+
+test('link pages follow the same rules as cards', () => {
+  const page = (over = {}) => ({ title: 'Robots', by: 'a.com', summary: 'It is a small courier.', points: ['It runs for 10 hours.'], summarized: true, ...over });
+  assert.deepEqual(checkPage('https://a.com/x', page(), 'The robot runs for 10 hours.'), []);
+  assert.match(checkPage('https://a.com/x', page(), 'The robot runs all day.').join(), /number 10 is not in the original/);
+  assert.match(checkPage('https://a.com/x', page({ summary: 'It is robust.' })).join(), /jargon/);
+  assert.match(checkPage('https://a.com/x', page({ points: [] })).join(), /at least 1 point/);
+  assert.match(checkPage('https://a.com/x?utm_source=me', page()).join(), /track/);
+});
 
 test('card.schema.json matches schema.mjs', () => {
   assert.equal(readFileSync(new URL('../../card.schema.json', import.meta.url), 'utf8'), jsonSchema(), 'run: npm run schema');

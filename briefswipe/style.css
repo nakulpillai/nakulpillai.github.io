@@ -98,6 +98,16 @@ dialog {
   width: min(44rem, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0;
   border: 0; border-left: 1px solid var(--line); background: var(--bg); color: var(--text); overflow-y: auto;
 }
+#link-page { max-width: 40rem; margin: 0 auto; padding: 1.4rem 1.25rem calc(2rem + env(safe-area-inset-bottom)); }
+#link-page h2 { margin: .3rem 0 .7rem; }
+#link-page ul { margin-top: .9rem; padding-left: 1.2rem; color: var(--body); }
+#link-page li { margin-top: .55rem; padding-left: .2rem; }
+#link-page li::marker { color: var(--muted); }
+#link-page .note { margin-top: 1.2rem; font-size: .85rem; }
+.site {
+  display: grid; place-items: center; min-height: 2.75rem; margin-top: 1.4rem; padding: 0 1rem; border-radius: .75rem;
+  background: var(--raised); color: var(--text); font-size: .9rem; font-weight: 500; text-decoration: none;
+}
 dialog::backdrop { background: rgb(0 0 0 / .6); }
 .dialog-head {
   position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center;

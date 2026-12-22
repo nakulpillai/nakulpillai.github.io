@@ -35,6 +35,16 @@ export const Card = z.strictObject({
 export const CardFile = z.strictObject({ schemaVersion: z.literal(1), cards: z.array(Card) })
   .meta({ title: 'BriefSwipe cards.json' });
 
+// One entry in links.json: a short version of a page that a card links to.
+export const Page = z.strictObject({
+  title: z.string().min(1),
+  by: z.string().min(1),
+  summary: z.string().min(1),
+  points: z.array(z.string().min(1)).max(9),
+  // false when the page could not be read; the summary then says why.
+  summarized: z.boolean(),
+});
+
 // What the model writes. Code fills in id, source, date and URLs, so the model
 // cannot invent them. Links are picked by number from the email's own list.
 export const Draft = z.object({

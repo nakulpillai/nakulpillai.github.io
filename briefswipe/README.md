@@ -4,6 +4,7 @@ Turns long email newsletters into short cards in simple English that you can swi
 
 - `index.html`, `app.js`, `style.css`: the reader. It loads `cards.json`.
 - `cards.json`: the cards. `card.schema.json` describes the format.
+- `links.json`: a short version of each page that the cards link to, by URL. The app shows it when you tap a link. A link that is not in this file opens the website.
 - `pipeline/`: turns a newsletter into cards.
 
 ## What a card holds
@@ -47,7 +48,7 @@ For pasted text, say where it came from:
 npm run summarize -- pasted.txt --source myclaw --date 2026-12-22 --title "Subject line" --url https://...
 ```
 
-Add `--dry-run` to see exactly what would be sent, without sending it. Then commit `cards.json`.
+Add `--dry-run` to see exactly what would be sent, without sending it. Then commit `cards.json`. The pipeline does not write `links.json`; add new link pages by hand.
 
 Known newsletters are listed in `pipeline/sources.mjs`. Add a line there for a new one.
 
@@ -60,7 +61,7 @@ Known newsletters are listed in `pipeline/sources.mjs`. Add a line there for a n
 
 The checks cannot tell whether a sentence is true, so skim new cards before you publish them.
 
-This site is public. `npm run validate` checks `cards.json` for rule breaks and private links.
+This site is public. `npm run validate` checks `cards.json` and `links.json` for rule breaks and private links.
 
 ```bash
 npm test

@@ -1,8 +1,8 @@
 // Rules every card must pass. The prompt asks for these; this file makes sure.
-import { Card } from './schema.mjs';
+import { Card, Page } from './schema.mjs';
 import { cleanUrl, EMAIL } from './clean.mjs';
 
-export const LIMITS = { headline: 12, sentence: 20, summarySentences: 3, card: 130, prompt: 90, copied: 10 };
+export const LIMITS = { headline: 12, sentence: 20, summarySentences: 3, pageSummarySentences: 4, card: 130, prompt: 90, copied: 10 };
 
 // Words that simple English does not need, with what to say instead.
 const JARGON = {
@@ -40,6 +40,39 @@ function copiedRun(text, sourceJoined) {
   return null;
 }
 
+/** Simple-English rules for each piece of text. */
+function styleProblems(text) {
+  const problems = [];
+  for (const [where, value] of Object.entries(text)) {
+    for (const s of sentences(value)) {
+      const n = words(s).length;
+      if (n > LIMITS.sentence) problems.push(`${where}: sentence has ${n} words, limit is ${LIMITS.sentence}: "${s}"`);
+    }
+    for (const [rule, plain] of JARGON_RULES) {
+      const hit = value.match(rule);
+      if (hit) problems.push(`${where}: "${hit[0]}" is jargon; try "${plain}"`);
+    }
+    if (/https?:|www\./i.test(value)) problems.push(`${where}: put links in "links"`);
+  }
+  return problems;
+}
+
+/** Finds numbers that are not in the original, and copied wording. */
+function sourceProblems(text, sourceText) {
+  const problems = [];
+  const known = new Set([...numbers(sourceText), ...thousands(sourceText)]);
+  const lower = ` ${plainWords(sourceText).join(' ')} `;
+  for (const [where, value] of Object.entries(text)) {
+    for (const n of numbers(value)) {
+      const spelled = NUMBER_WORDS[n];
+      if (!known.has(n) && !(spelled && lower.includes(` ${spelled} `))) problems.push(`${where}: number ${n} is not in the original`);
+    }
+    const run = copiedRun(value, lower);
+    if (run) problems.push(`${where}: copied from the original, say it in new words: "${run}"`);
+  }
+  return problems;
+}
+
 /**
  * Returns a list of problems, empty when the card is good.
  * Pass the original text to also check numbers and copying.
@@ -55,17 +88,7 @@ export function checkCard(card, sourceText) {
 
   if (words(card.headline).length > LIMITS.headline) problems.push(`headline: over ${LIMITS.headline} words`);
   if (sentences(card.summary).length > LIMITS.summarySentences) problems.push(`summary: over ${LIMITS.summarySentences} sentences`);
-  for (const [where, value] of Object.entries(text)) {
-    for (const s of sentences(value)) {
-      const n = words(s).length;
-      if (n > LIMITS.sentence) problems.push(`${where}: sentence has ${n} words, limit is ${LIMITS.sentence}: "${s}"`);
-    }
-    for (const [rule, plain] of JARGON_RULES) {
-      const hit = value.match(rule);
-      if (hit) problems.push(`${where}: "${hit[0]}" is jargon; try "${plain}"`);
-    }
-    if (/https?:|www\./i.test(value)) problems.push(`${where}: put links in "links"`);
-  }
+  problems.push(...styleProblems(text));
   const total = words([card.headline, card.summary, ...card.points].join(' ')).length;
   if (total > LIMITS.card) problems.push(`card: ${total} words, limit is ${LIMITS.card}`);
   if (card.prompt && words(card.prompt).length > LIMITS.prompt) problems.push(`prompt: over ${LIMITS.prompt} words`);
@@ -81,17 +104,21 @@ export function checkCard(card, sourceText) {
   }
   if (gmail && !/^https:\/\/mail\.google\.com\/mail\/#(all\/[0-9a-f]+|search\/rfc822msgid%3A[\w.%+=-]+)$/i.test(card.originalUrl)) problems.push('originalUrl: unexpected Gmail link');
 
-  if (sourceText) {
-    const known = new Set([...numbers(sourceText), ...thousands(sourceText)]);
-    const lower = ` ${plainWords(sourceText).join(' ')} `;
-    for (const [where, value] of Object.entries(text)) {
-      for (const n of numbers(value)) {
-        const spelled = NUMBER_WORDS[n];
-        if (!known.has(n) && !(spelled && lower.includes(` ${spelled} `))) problems.push(`${where}: number ${n} is not in the original`);
-      }
-      const run = copiedRun(value, lower);
-      if (run) problems.push(`${where}: copied from the original, say it in new words: "${run}"`);
-    }
-  }
+  if (sourceText) problems.push(...sourceProblems(text, sourceText));
+  return problems;
+}
+
+/** The same for one entry in links.json. The title is the page's own, so only its text is checked. */
+export function checkPage(url, page, sourceText) {
+  const parsed = Page.safeParse(page);
+  if (!parsed.success) return parsed.error.issues.map((i) => `${i.path.join('.') || 'page'}: ${i.message}`);
+  const text = { summary: page.summary };
+  page.points.forEach((p, i) => { text[`point ${i + 1}`] = p; });
+  const problems = styleProblems(text);
+  if (sentences(page.summary).length > LIMITS.pageSummarySentences) problems.push(`summary: over ${LIMITS.pageSummarySentences} sentences`);
+  if (page.summarized && !page.points.length) problems.push('a short version needs at least 1 point');
+  if ([page.title, page.by, ...Object.values(text)].join('\n').match(EMAIL)) problems.push('page: contains an email address');
+  if (cleanUrl(url) !== new URL(url).href) problems.push(`link may track or identify the reader: ${url}`);
+  if (sourceText && page.summarized) problems.push(...sourceProblems(text, sourceText));
   return problems;
 }

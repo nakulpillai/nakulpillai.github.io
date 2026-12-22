@@ -1,7 +1,7 @@
 // Always tries the network first, so new cards show up. Uses the copy only when offline.
 const CACHE = 'briefswipe';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'style.css', 'app.js', 'cards.json', 'manifest.json'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'style.css', 'app.js', 'cards.json', 'links.json', 'manifest.json'])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

@@ -18,6 +18,7 @@ const saved = storedSet('briefswipe_saved_v2');
 const read = storedSet('briefswipe_read_v2');
 
 let cards = [];
+let pages = {};
 let shown = [];
 let topic = null;
 let unreadOnly = false;
@@ -38,6 +39,30 @@ const formatDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-U
 const external = (url, label) => el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, label);
 const inGmail = (card) => card.originalUrl.startsWith('https://mail.google.com/');
 
+// Card links open a short version of the page, kept in links.json. A link without one opens the website.
+function openLink(url) {
+  const page = pages[url];
+  $('link-page').replaceChildren(...[
+    el('p', { class: 'muted' }, page.by),
+    el('h2', { id: 'link-title' }, page.title),
+    el('p', { class: 'summary' }, page.summary),
+    page.points.length ? el('ul', {}, ...page.points.map((p) => el('li', {}, p))) : null,
+    el('a', { class: 'site', href: url, target: '_blank', rel: 'noopener noreferrer' }, `Open ${new URL(url).hostname.replace(/^www\./, '')}`),
+    page.summarized ? el('p', { class: 'note muted' }, 'This is a short version in simple English, not the full page.') : null,
+  ].filter(Boolean));
+  $('link-dialog').showModal();
+  $('link-dialog').scrollTop = 0;
+}
+function cardLink({ url, label }) {
+  if (!pages[url]) return external(url, label);
+  return el('a', { href: url, onclick: (e) => {
+    // Let the browser handle "open in a new tab".
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    openLink(url);
+  } }, label);
+}
+
 function cardView(card) {
   const steps = card.type === 'action' ? 'ol' : 'ul';
   return el('section', { class: 'card', 'data-id': card.id, 'aria-label': card.headline },
@@ -53,7 +78,7 @@ function cardView(card) {
         card.points.length ? el(steps, {}, ...card.points.map((p) => el('li', {}, p))) : null,
         card.prompt ? el('div', { class: 'prompt' }, card.prompt,
           el('button', { class: 'pill', onclick: () => copy(card.prompt, 'Prompt copied') }, 'Copy prompt')) : null,
-        card.links.length ? el('div', { class: 'links' }, ...card.links.map((l) => external(l.url, l.label))) : null),
+        card.links.length ? el('div', { class: 'links' }, ...card.links.map(cardLink)) : null),
       el('div', { class: 'actions' },
         el('button', { class: 'save', onclick: () => toggleSaved(card) }),
         external(card.originalUrl, inGmail(card) ? 'Gmail' : 'Original'))));
@@ -184,11 +209,13 @@ $('prev').onclick = () => goTo(index - 1);
 $('next').onclick = () => goTo(index + 1);
 $('unread-toggle').onclick = () => setUnreadOnly(!unreadOnly);
 $('open-saved').onclick = () => openSaved();
+$('close-link').onclick = () => $('link-dialog').close();
 $('close-list').onclick = () => $('list-dialog').close();
-$('list-dialog').onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+for (const id of ['list-dialog', 'link-dialog']) $(id).onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || !shown.length && e.key !== 'b') return;
+  if ($('link-dialog').open) return;
   if ($('list-dialog').open) { if (e.key === 'b') $('list-dialog').close(); return; }
   // Space and Enter belong to a focused button or link.
   if (e.key === ' ' && e.target.closest('button, a')) return;
@@ -201,10 +228,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 async function start() {
+  const pagesReady = fetch('links.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   try {
     const res = await fetch('cards.json');
     if (!res.ok) throw new Error(res.status);
     cards = (await res.json()).cards;
+    pages = await pagesReady;
   } catch {
     feed.replaceChildren(el('div', { class: 'empty' }, el('h2', {}, 'Cards did not load'),
       el('p', { class: 'muted' }, 'Check your connection and try again.'),
