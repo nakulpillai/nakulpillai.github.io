@@ -83,3 +83,15 @@ test('scanning a part number or barcode finds the part', () => {
   const s = c.savePart(base(), { sku: 'Z', name: 'z', barcode: '0123' });
   assert.equal(c.findPart(s, ' g-1 ').id, 'p'); assert.equal(c.findPart(s, '0123').sku, 'Z'); assert.equal(c.findPart(s, ''), undefined);
 });
+
+test('import finds the headings under a title, and joins a shelf and row', () => {
+  const r = c.importRows(c.emptyState(), [['Stock list 2026'], [], ['Item #', 'Description', 'Bin', 'Row', 'Qty on hand:'], ['A1', 'Knob', 'B', '02', '5']]);
+  assert.equal(r.added, 1); assert.equal(r.counted, 1); assert.equal(r.state.locations[0].code, 'B-02'); assert.equal(c.total(c.stockOf(r.state), r.state.parts[0].id), 5);
+  assert.throws(() => c.importRows(c.emptyState(), [['Title'], ['sku', 'name', 'qty'], ['A', 'a', 'x']]), /Row 3/);
+});
+test('a file without shelves updates the shelf a part is on, and never counts it twice', () => {
+  const one = c.importCsv(c.emptyState(), 'sku,name,site,shelf,qty\nA,a,M,1,5\nB,b,M,1,1\nB,b,M,2,1').state;
+  const r = c.importCsv(one, 'sku,qty\nA,9'); assert.equal(c.total(c.stockOf(r.state), r.state.parts[0].id), 9); assert.equal(r.state.locations.length, 2);
+  assert.throws(() => c.importCsv(one, 'sku,qty\nB,9'), /more than one shelf/);
+  assert.throws(() => c.importCsv(one, 'sku,qty\nC,9'), /needs a name/);
+});
