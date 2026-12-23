@@ -8,7 +8,7 @@ Parts, shelf locations and stock for a food service equipment sales and service 
 
 - `shared.mjs`, `shared/setup.sql`, `config.js`: shared stock, described below.
 
-Until shared stock is set up, data is kept in the browser's `localStorage`, so each device has its own copy.
+Until shared stock is set up, data is kept in the browser's `localStorage`, so each device has its own copy. The first visit starts with made-up test parts from `sample.mjs`.
 
 ## Set up shared stock
 

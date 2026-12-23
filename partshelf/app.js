@@ -19,7 +19,11 @@ function load() {
   if (!raw) return c.emptyState();
   return JSON.parse(raw);
 }
-if (shared) state = shared.state; else try { state = load(); } catch { broken = true; }
+if (shared) state = shared.state; else try {
+  // First visit: start with dummy parts. Clearing them saves an empty list, so they do not come back.
+  if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, JSON.stringify(sampleState()));
+  state = load();
+} catch { broken = true; }
 
 /** Start from the latest saved copy, so two open tabs cannot overwrite each other. */
 async function change(fn) {
@@ -55,7 +59,7 @@ function render() {
   if (shared && !shared.signedIn()) { signInPage(); return; }
   document.body.classList.remove('signed-out');
   if (broken) view.innerHTML = `<div class="empty"><h1>Saved data could not be read</h1><p>Nothing has been deleted. Restore your latest backup to carry on.</p><div class="btns"><button class="btn main" data-act="restore">Restore a backup</button></div></div>`;
-  else view.innerHTML = (shared && !shared.online ? `<div class="notice" role="status"><span>No connection. ${shared.synced ? `Showing stock from ${esc(new Date(shared.synced).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. Changes cannot be saved.` : 'Stock has not loaded yet.'}</span><button class="btn plain" data-act="sync">Try again</button></div>` : '') + (state.sample ? `<div class="notice"><span>You are looking at sample parts.</span><button class="btn plain" data-act="clear-sample">Clear and start with my own</button></div>` : '') + pages[name](id);
+  else view.innerHTML = (shared && !shared.online ? `<div class="notice" role="status"><span>No connection. ${shared.synced ? `Showing stock from ${esc(new Date(shared.synced).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. Changes cannot be saved.` : 'Stock has not loaded yet.'}</span><button class="btn plain" data-act="sync">Try again</button></div>` : '') + (state.sample ? `<div class="notice"><span>Test data: these parts are made up, and saved only on this device.</span><button class="btn plain" data-act="clear-sample">Clear and start with my own</button></div>` : '') + pages[name](id);
   const tab = { part: 'parts', shelf: 'shelves' }[name] || name;
   for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   // A part page has its own stock buttons, already filled in with that part.
