@@ -209,26 +209,41 @@ const guard = (v) => (typeof v === 'string' && /^[=+\-@]/.test(v) ? `'${v}` : St
 export const toCsv = (rows) => '\uFEFF' + rows.map((r) => r.map((v) => { const s = guard(v); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(',')).join('\r\n');
 
 export const COLUMNS = {
-  sku: ['Part number', 'part no', 'part #', 'part', 'sku', 'item', 'item number'],
-  name: ['Name', 'part name', 'description', 'item name'],
+  sku: ['Part number', 'part no', 'part num', 'part #', 'part', 'sku', 'number', 'item', 'item number', 'item no', 'item #'],
+  name: ['Name', 'part name', 'description', 'part description', 'item name', 'item description'],
   brand: ['Brand', 'manufacturer', 'make'], category: ['Category', 'type'],
-  fits: ['Fits', 'fits equipment', 'model', 'models', 'equipment'],
-  supplier: ['Supplier', 'vendor'], barcode: ['Barcode', 'upc'], unit: ['Unit', 'uom'],
+  fits: ['Fits', 'fits equipment', 'fits which equipment or models', 'model', 'models', 'equipment'],
+  supplier: ['Supplier', 'vendor'], barcode: ['Barcode', 'upc'], unit: ['Unit', 'uom', 'counted in'],
   cost: ['Cost', 'unit cost'], price: ['Price', 'sell price', 'list price'],
   min: ['Reorder point', 'reorder at', 'min', 'minimum'], target: ['Order up to', 'max', 'maximum'],
-  site: ['Warehouse', 'site', 'warehouse or van'], code: ['Shelf', 'location', 'bin', 'shelf code'],
-  qty: ['Quantity', 'qty', 'on hand', 'stock'],
+  site: ['Warehouse', 'site', 'warehouse or van', 'warehouse, room or van'], code: ['Shelf', 'shelf number', 'shelf no', 'shelf #', 'location', 'bin', 'shelf code'],
+  qty: ['Quantity', 'qty', 'count', 'on hand', 'qty on hand', 'quantity on hand', 'stock', 'in stock'],
 };
+const ROW = ['row', 'row number', 'row no', 'row #'];
 
-/** One row per part per shelf. Quantities replace what is on that shelf, so importing twice is harmless. */
-export function importCsv(state, src, { by, ts = Date.now() } = {}) {
-  const rows = parseCsv(src);
-  const head = (rows.shift() || []).map((h) => text(h).toLowerCase());
-  const col = {};
-  for (const [k, names] of Object.entries(COLUMNS)) col[k] = head.findIndex((h) => names.some((n) => n.toLowerCase() === h));
-  if (col.sku < 0 || col.name < 0) throw new Error('The first row needs at least "Part number" and "Name" columns.');
-  let next = state, added = 0; const updated = new Set(), fresh = new Set(), lines = [];
-  rows.forEach((r, i) => {
+function columnsOf(cells) {
+  const head = Array.from(cells, (h) => text(h).toLowerCase().replace(/\s+/g, ' ').replace(/[.:*]+$/, '')), col = {};
+  for (const [k, names] of Object.entries({ ...COLUMNS, row: ROW })) {
+    // The first name in the list wins, so "Part number" is used before "Item".
+    col[k] = names.map((n) => head.indexOf(n.toLowerCase())).find((i) => i >= 0) ?? -1;
+  }
+  return col;
+}
+/** Where the headings are: titles or notes may come before them. -1 if there are none. */
+export const headingRow = (rows) => rows.slice(0, 20).findIndex((r) => { const col = columnsOf(r); return col.sku >= 0 && (col.name >= 0 || col.qty >= 0); });
+
+export const importCsv = (state, src, more) => importRows(state, parseCsv(src), more);
+
+/**
+ * One row per part per shelf. Quantities replace what is on that shelf, so importing twice is harmless.
+ * Blank cells change nothing, and parts that are not in the file are left alone.
+ */
+export function importRows(state, rows, { by, ts = Date.now() } = {}) {
+  const top = headingRow(rows);
+  if (top < 0) throw new Error('No headings found. The file needs a row with "Part number", and "Name" or "Quantity".');
+  const col = columnsOf(rows[top]), before = stockOf(state);
+  let next = state, added = 0; const updated = new Set(), fresh = new Set(), lines = [], seen = new Set();
+  rows.slice(top + 1).forEach((r, i) => {
     if (r.every((c) => !text(c))) return;
     try {
       const get = (k) => (col[k] < 0 ? '' : text(r[col[k]]).replace(/^'(?=[=+\-@])/, ''));
@@ -236,44 +251,68 @@ export function importCsv(state, src, { by, ts = Date.now() } = {}) {
       if (old?.archived) throw new Error(`${old.sku} is archived. Restore it first.`);
       const input = { ...old };
       for (const k of ['sku', 'name', 'brand', 'category', 'fits', 'supplier', 'barcode', 'unit', 'cost', 'price', 'min', 'target']) if (get(k)) input[k] = get(k);
+      if (!old && get('sku') && !get('name')) throw new Error(`${get('sku')} is a new part, so it needs a name.`);
+      let site = get('site'), code = get('code');
+      // Shelf A, row 01 is saved as A-01.
+      if (code && get('row')) code += '-' + get('row');
+      const qty = get('qty');
+      if (qty !== '' && !code && old) {
+        // No shelf in the file: use the one the part is on, so its stock is not counted twice.
+        const at = [...(before.get(old.id)?.keys() || [])].map((id) => next.locations.find((l) => l.id === id)).filter((l) => !site || same(l.site, site));
+        if (at.length > 1) throw new Error(`${old.sku} is on more than one shelf. Add a "Shelf" column to say which one was counted.`);
+        const l = at[0] || next.locations.find((x) => x.id === old.home && !x.archived && (!site || same(x.site, site)));
+        if (l) { site = l.site; code = l.code; }
+      }
+      let place;
+      if (code || qty !== '') {
+        site ||= 'Main warehouse'; code ||= 'Unassigned';
+        const find = () => next.locations.find((l) => same(l.site, site) && same(l.code, code));
+        if (find()?.archived) throw new Error(`${site} ${code} is archived. Restore it first.`);
+        if (!find()) next = saveLocation(next, { site, code });
+        place = find();
+        input.home ||= place.id;
+      }
+      if (site) input.site ||= site;
       next = savePart(next, input);
       const part = next.parts.find((p) => same(p.sku, input.sku));
       if (!old) { added++; fresh.add(part.id); } else if (!fresh.has(part.id)) updated.add(part.id);
-      if (get('qty') !== '') {
-        const site = get('site') || 'Main warehouse', code = get('code') || 'Unassigned';
-        const at = () => next.locations.find((l) => same(l.site, site) && same(l.code, code));
-        if (at()?.archived) throw new Error(`${site} ${code} is archived. Restore it first.`);
-        if (!at()) next = saveLocation(next, { site, code });
-        lines.push({ part: part.id, loc: at().id, qty: amount(get('qty'), 'Quantity') });
-        if (lines.filter((l) => l.part === part.id && l.loc === at().id).length > 1) throw new Error(`${part.sku} is listed twice for ${site} ${code}.`);
+      if (qty !== '') {
+        const key = part.id + '|' + place.id;
+        if (seen.has(key)) throw new Error(`${part.sku} is listed twice for ${site} ${code}.`);
+        seen.add(key);
+        lines.push({ part: part.id, loc: place.id, qty: amount(qty, 'Quantity') });
       }
-    } catch (e) { throw new Error(`Row ${i + 2}: ${e.message}`); }
+    } catch (e) { throw new Error(`Row ${top + i + 2}: ${e.message}`); }
   });
   if (!added && !updated.size) throw new Error('The file has no parts in it.');
-  const stock = stockOf(next);
-  if (lines.some((l) => l.qty !== (stock.get(l.part)?.get(l.loc) || 0))) next = record(next, { type: 'count', lines, note: 'Imported from file', by, ts });
-  return { state: next, added, updated: updated.size };
+  const counted = lines.filter((l) => l.qty !== (before.get(l.part)?.get(l.loc) || 0));
+  if (counted.length) next = record(next, { type: 'count', lines: counted, note: 'Imported from file', by, ts });
+  return { state: next, added, updated: updated.size, counted: counted.length };
 }
 
-export function exportParts(state, parts) {
+export const exportParts = (state, parts) => toCsv(partRows(state, parts));
+
+/** Headings, then one row per part per shelf. The same headings work for importing. */
+export function partRows(state, parts) {
   const stock = stockOf(state);
   const rows = [[...Object.values(COLUMNS).map((n) => n[0]), 'Total on hand', 'Suggested order']];
   for (const p of parts) {
     const q = total(stock, p.id), places = [...(stock.get(p.id) || [])];
     const base = [p.sku, p.name, p.brand, p.category, p.fits, p.supplier, p.barcode, p.unit, p.cost, p.price, p.min, p.target];
-    if (!places.length) rows.push([...base, '', '', '', q, orderQty(p, q)]);
+    const home = !places.length && state.locations.find((l) => l.id === p.home);
+    if (!places.length) rows.push([...base, home?.site || p.site || '', home?.code || '', home ? 0 : '', q, orderQty(p, q)]);
     places.forEach(([id, n], i) => {
       const l = state.locations.find((x) => x.id === id);
       // Totals only on a part's first row, so a column sum in a spreadsheet is right.
       rows.push([...base, l.site, l.code, n, i ? '' : q, i ? '' : orderQty(p, q)]);
     });
   }
-  return toCsv(rows);
+  return rows;
 }
 
 /** Check a backup fully before it is allowed to replace anything. */
 export function readBackup(src) {
-  const bad = () => new Error('This is not a complete PartShelf backup.');
+  const bad = () => new Error('This is not a complete GBS PartShelf backup.');
   let d; try { d = JSON.parse(src); } catch { throw bad(); }
   if (d?.v !== 1 || ![d.parts, d.locations, d.txns].every(Array.isArray)) throw bad();
   let s = emptyState();
