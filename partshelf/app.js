@@ -1,9 +1,9 @@
 import * as c from './core.mjs';
 import { sampleState } from './sample.mjs';
-import { SHEET_URL } from './config.js';
-import { createShared } from './shared.mjs';
+import { createShared, fileId } from './shared.mjs';
+import { getToken, dropToken, prepare } from './google.mjs';
 
-const KEY = 'partshelf:v1', WHO = 'partshelf:by', LINK = 'partshelf:sheet';
+const KEY = 'partshelf:v1', WHO = 'partshelf:by';
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 const num = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 3 });
@@ -11,11 +11,9 @@ const money = (n) => '$' + Number(n).toLocaleString(undefined, { minimumFraction
 const view = $('#view'), dialog = $('#form-dialog'), shelfDialog = $('#shelf-dialog'), settings = $('#settings');
 
 // ---- Saving ----
-// With a Google Sheet connected, in Settings or for everyone in config.js, stock is shared and people sign in.
-// Otherwise it stays in this browser.
-const saved = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-const sheetUrl = SHEET_URL || saved(LINK);
-const shared = sheetUrl ? createShared({ url: sheetUrl }) : null;
+// With Google Drive connected in Settings, stock is shared. Otherwise it stays in this browser.
+const drive = createShared({ getToken });
+const shared = drive.connected() ? drive : null;
 let state = c.emptyState(), broken = false;
 function load() {
   const raw = localStorage.getItem(KEY);
@@ -41,7 +39,7 @@ function put(next) {
   navigator.storage?.persist?.();
 }
 addEventListener('storage', (e) => {
-  if (shared) { if (e.key === 'partshelf:session' && !e.newValue !== !e.oldValue) location.reload(); return; }
+  if (shared) { if (e.key === 'partshelf:drive' && !e.newValue !== !e.oldValue) location.reload(); return; }
   if (e.key === KEY || e.key === null) { try { state = load(); broken = false; } catch { broken = true; } render(); }
 });
 
@@ -59,12 +57,11 @@ function render() {
   const [page, id] = location.hash.slice(1).split('/');
   const pages = { parts: partsPage, part: partPage, add: () => '<div id="add-part"></div>' };
   const name = pages[page] ? page : 'parts';
-  if (shared && !shared.signedIn()) { signInPage(); return; }
-  document.body.classList.remove('signed-out');
+  if (shared && !shared.connected()) { lostPage(); return; }
   // Redrawing would wipe what is being typed into the new part form.
   if (name === 'add' && !broken && $('#add-part')) return;
   if (broken) view.innerHTML = `<div class="empty"><h1>Saved data could not be read</h1><p>Nothing has been deleted. Restore your latest backup to carry on.</p><div class="btns"><button class="btn main" data-act="restore">Restore a backup</button></div></div>`;
-  else view.innerHTML = (shared && !shared.online ? `<div class="notice" role="status"><span>No connection. ${shared.synced ? `Showing stock from ${esc(new Date(shared.synced).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. Changes cannot be saved.` : 'Stock has not loaded yet.'}</span><button class="btn plain" data-act="sync">Try again</button></div>` : '') + (state.sample ? `<div class="notice"><span>Test data: these parts are made up, and saved only on this device.</span><button class="btn plain" data-act="clear-sample">Clear and start with my own</button></div>` : '') + pages[name](id);
+  else view.innerHTML = (shared && (shared.expired || !shared.online) ? `<div class="notice" role="status"><span>${shared.expired ? 'Your Google sign-in has run out.' : 'No connection.'} ${shared.synced ? `Showing stock from ${esc(new Date(shared.synced).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}.` : 'Stock has not loaded yet.'}</span><button class="btn plain" data-act="sync">${shared.expired ? 'Continue with Google' : 'Try again'}</button></div>` : '') + (state.sample ? `<div class="notice"><span>Test data: these parts are made up, and saved only on this device.</span><button class="btn plain" data-act="clear-sample">Clear and start with my own</button></div>` : '') + pages[name](id);
   const live = state.parts.filter((p) => !p.archived), opts = (a) => [...new Set(a)].filter(Boolean).sort().map((v) => `<option value="${esc(v)}">`).join('');
   $('#part-options').innerHTML = opts(live.map(c.partLabel));
   $('#site-options').innerHTML = opts(state.locations.map((l) => l.site));
@@ -74,16 +71,8 @@ function render() {
   if (name === 'add' && !broken) partForm();
 }
 
-function signInPage() {
-  document.body.classList.add('signed-out');
-  view.innerHTML = `<form id="sign-in" class="empty" novalidate><h1>Sign in to see the stock</h1>
-    <label>Access code<input name="code" type="password" autocomplete="current-password"></label>
-    <p class="error" role="alert"></p><div><button class="btn main">Sign in</button></div><p class="small">No code, or lost it? Ask whoever looks after the PartShelf Google Sheet.</p></form>`;
-  $('#sign-in').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = e.target, d = new FormData(f), b = $('button', f); b.disabled = true; $('.error', f).textContent = '';
-    try { await shared.signIn(d.get('code')); state = shared.state; render(); } catch (err) { $('.error', f).textContent = err.message; b.disabled = false; }
-  });
+function lostPage() {
+  view.innerHTML = `<div class="empty"><h1>This device lost access to the shared stock</h1><p>The Google account it used can no longer open the file. Ask the owner for a new invitation.</p><div class="btns"><button class="btn main" data-act="reload">Go to the parts on this device</button></div></div>`;
 }
 
 /** Stock entered on this device before sharing was turned on. */
@@ -94,24 +83,27 @@ const copyButton = () => { const s = shared && !shared.rev && shared.synced && l
 let behind = false;
 /** Show new stock without disturbing an open form or a search being typed. */
 function catchUp() {
-  if (dialog.open || shelfDialog.open || settings.open || document.activeElement?.closest('#sign-in')) { behind = true; return; }
+  if (dialog.open || shelfDialog.open || settings.open) { behind = true; return; }
   behind = false;
   const typing = view.contains(document.activeElement) && document.activeElement.matches('input, select');
   if (typing) { drawParts(); if ($('#events')) drawHistory(); return; }
   const y = scrollY; render(); scrollTo(0, y);
 }
-async function sync() {
-  if (!shared?.signedIn()) return;
-  const was = shared.online;
-  let fresh = false;
-  try { fresh = await shared.pull(); } catch (e) { if (!shared.signedIn()) { dialog.close(); shelfDialog.close(); render(); $('#sign-in .error').textContent = e.message; return; } }
+async function sync(ask) {
+  if (!shared?.connected()) return;
+  const was = [shared.online, shared.expired].join(), had = shared.synced;
+  let fresh = false, failed;
+  try { fresh = await shared.pull(ask); } catch (e) { failed = e; }
   state = shared.state;
-  if (fresh || was !== shared.online) catchUp();
+  if (!shared.connected()) { dialog.close(); shelfDialog.close(); settings.close(); render(); return; }
+  if (fresh || !had || was !== [shared.online, shared.expired].join()) catchUp();
+  if (ask && failed) throw failed;
 }
 if (shared) {
   setInterval(() => { if (!document.hidden) sync(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
-  addEventListener('online', sync);
+  addEventListener('online', () => sync());
+  prepare().catch(() => {});
 }
 for (const d of [dialog, shelfDialog, settings]) d.addEventListener('close', () => { if (behind) catchUp(); });
 
@@ -120,7 +112,7 @@ const status = (p, q) => ({ out: '<span class="low out">Out of stock</span>', lo
 const boxes = () => `<div class="boxes"><button data-act="part-form">Add a part</button><button data-act="count-part">Count a part</button><button data-act="find-part">Find a part</button></div>`;
 function partsPage() {
   if (shared && !state.parts.length) return !shared.synced ? '<p class="none">Loading the shared stock…</p>' : `<div class="empty"><h1>What's on your shelves?</h1>
-    <p>Nothing has been added to the shared stock yet. Everyone who signs in will see what you add here.</p>
+    <p>Nothing has been added to the shared stock yet. Everyone you invite will see what you add here.</p>
     ${boxes()}${copyButton() && `<div class="btns">${copyButton()}</div>`}</div>`;
   if (!state.parts.length) return `<div class="empty"><h1>What's on your shelves?</h1>
     
@@ -222,7 +214,7 @@ function drawHistory() {
 
 function dataPage() {
   if (shared) return `<h1>Data</h1><div class="cards">
-    <section><h2>Your account</h2><p>Signed in as ${esc(shared.person?.name)}. Your name goes on every change you make.</p><div class="btns"><button class="btn" data-act="sign-out">Sign out</button></div></section>
+    <section><h2>Your account</h2><p>Signed in as ${esc(shared.person?.name)}. Your name goes on every change you make.</p></section>
     <section><h2>Spreadsheet</h2><p>Import a CSV file with one row per part per shelf. Known part numbers are updated, and quantities replace what is on that shelf, for everyone.</p><div class="btns"><button class="btn main" data-act="import">Import CSV</button><button class="btn" data-act="template">Download a blank template</button></div></section>
     <section><h2>Backup</h2><p>Save a copy of the shared stock and its history. A backup can be restored only while the shared stock is still empty.</p><div class="btns"><button class="btn" data-act="backup">Download backup</button>${shared.rev || !shared.synced ? '' : '<button class="btn" data-act="restore">Restore a backup</button>'}${copyButton()}</div></section></div>`;
   return `<h1>Data</h1><div class="cards">
@@ -240,7 +232,7 @@ function openForm(box, html, submit) {
     const b = $('.end .main', form); if (b.disabled) return;
     b.disabled = true;
     try { await submit(Object.fromEntries(new FormData(form)), form, e.submitter); if ($('form', box) === form) { behind = false; box.close?.(); } render(); } catch (err) {
-      if (shared && !shared.signedIn()) { dialog.close(); shelfDialog.close(); render(); toast(err.message); } else { const box = $('.error', form); box.textContent = err.message; box.scrollIntoView({ block: 'nearest' }); }
+      if (shared && !shared.connected()) { dialog.close(); shelfDialog.close(); settings.close(); render(); } else { const box = $('.error', form); box.textContent = err.message; box.scrollIntoView({ block: 'nearest' }); }
     }
     b.disabled = false;
   });
@@ -464,59 +456,52 @@ function countTable() {
 }
 
 // ---- Settings ----
-/** Only a published Apps Script link will do, so say what is wrong with anything else. */
-function checkLink(link) {
-  link = link.trim();
-  if (!link) throw new Error('Paste the link to your sheet.');
-  if (/^https:\/\/script\.google\.com\/(a\/)?macros\/([^/]+\/)?s\/[\w-]+\/exec$/.test(link)) return link;
-  if (link.includes('docs.google.com')) throw new Error('That link opens the sheet itself. PartShelf needs the web app link, which ends in /exec. The steps below show how to get it.');
-  if (/\/dev$/.test(link)) throw new Error('That is the test link. Use the one that ends in /exec.');
-  throw new Error('That is not a web app link. It should start with https://script.google.com and end in /exec.');
-}
-let script = '';
+const invited = () => fileId(location.hash.match(/^#join-(.+)$/)?.[1]);
 function settingsForm() {
   if (shared) {
-    const who = shared.signedIn() && shared.person;
-    settings.innerHTML = `<form method="dialog"><h2 id="settings-title">Settings</h2>
-      <div><strong>Connected to a Google Sheet</strong><p class="soft">${who ? `Signed in as ${esc(who.name)}. ${shared.online ? 'Everyone who signs in shares this stock.' : 'There is no connection right now.'}` : 'Nobody is signed in on this device.'}</p></div>
-      <p>To add or remove people, use the PartShelf menu and the People tab on the sheet.</p>
-      <div class="btns">${who ? '<button type="button" class="btn" data-act="sign-out">Sign out</button>' : ''}${SHEET_URL ? '' : '<button type="button" class="btn plain danger" data-act="disconnect">Disconnect this device</button>'}</div>
-      <div class="end"><button class="btn main">Done</button></div></form>`;
-    settings.showModal(); return;
+    settings.innerHTML = `<form novalidate><h2 id="settings-title">Settings</h2>
+      <div><strong>Connected to Google Drive</strong><p class="soft">Signed in as ${esc(shared.person?.name)} (${esc(shared.person?.email)}). ${shared.owner ? 'Stock is kept in “PartShelf stock (do not edit)” in your Drive.' : 'You share stock with the person who invited you.'}</p></div>
+      ${shared.owner ? `<div><strong>People</strong><div id="people"><p class="soft">Loading…</p></div></div>
+      <label>Invite someone by their Google email<span class="add"><input name="email" type="email" autocomplete="off"><button class="btn main">Invite</button></span></label>` : ''}
+      <p class="error" role="alert"></p>
+      <div class="end"><button type="button" class="btn plain danger" data-act="disconnect">Disconnect this device</button><button type="button" class="btn" data-act="close">Done</button></div></form>`;
+    settings.showModal();
+    if (shared.owner) drawPeople();
+    $('form', settings).addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const i = $('[name=email]', settings), b = $('.add .btn', settings), email = i?.value.trim(); if (!i || b.disabled) return;
+      if (!/^\S+@\S+\.\S+$/.test(email)) { settingsError('Enter a full email address.'); return; }
+      b.disabled = true; settingsError('');
+      try { await shared.invite(email, `${location.origin}${location.pathname}#join-${shared.file}`); i.value = ''; await drawPeople(); } catch (err) { settingsError(err.message); }
+      b.disabled = false;
+    });
+    return;
   }
-  openForm(settings, `<h2 id="settings-title">Settings</h2>
-    <div><strong>Connect a Google Sheet</strong><p class="soft">Keep stock in one sheet that everyone shares, instead of only on this device.</p></div>
+  prepare().catch(() => {});
+  const id = invited();
+  openForm(settings, `<h2 id="settings-title">${id ? 'Join the shared stock' : 'Settings'}</h2>
+    <div><strong>${id ? 'You have been invited' : 'Connect Google Drive'}</strong><p class="soft">${id ? 'Sign in with the Google account the invitation was sent to. Google will ask to let PartShelf use your Google Sheets, because the shared stock is kept in that kind of file.' : 'Keep stock in your Google Drive, use it on all your devices, and share it with your team. PartShelf can only see the file it makes there.'}</p></div>
     ${window.PREVIEW ? '<p class="notice">This preview page is not allowed to reach Google, so connecting works only in the live app.</p>' : ''}
-    ${field('link', 'Web app link, ending in /exec', '', 'type="url" inputmode="url"')}${field('code', 'Your access code', '', 'type="password"')}
-    <details class="extra"><summary><span class="show">How to get these</span><span class="hide">Hide steps</span></summary><ol>
-      <li>Make a new Google Sheet. In it, open Extensions, then Apps Script.</li>
-      <li>Delete what is there, paste the PartShelf script and save. <button type="button" class="btn plain" data-act="copy-script">Copy the script</button></li>
-      <li>Choose <b>setup</b> at the top and press Run. Allow the permissions. If Google says the app is not verified, choose Advanced: it is your own script.</li>
-      <li>Press Deploy, New deployment, Web app. Set “Execute as” to Me and “Who has access” to Anyone. Copy the link it gives you.</li>
-      <li>Reload the sheet. Use PartShelf, Add a person to make your access code.</li></ol></details>
-    ${end('Connect')}`, async (d) => {
-    const link = checkLink(d.link);
-    if (!d.code.trim()) throw new Error('Enter your access code.');
-    if (window.PREVIEW) throw new Error('This link looks right, but the preview cannot reach Google. Connect in the live app.');
-    try { await createShared({ url: link }).signIn(d.code); } catch (e) {
-      throw e.kind === 'offline' ? new Error('No answer from that link. Check your connection, and that “Who has access” is set to Anyone.') : e;
-    }
-    localStorage.setItem(LINK, link);
-    location.reload();
+    ${end(id ? 'Sign in with Google' : 'Connect Google Drive')}`, async () => {
+    if (window.PREVIEW) throw new Error('The preview cannot reach Google. Connect in the live app.');
+    await drive.connect(id);
+    history.replaceState(null, '', '#parts'); location.reload();
     await new Promise(() => {}); // Keep the form as it is until the page has reloaded.
   });
-  // Fetched now, because some browsers only allow copying straight after a press.
-  if (!script) fetch('sheet/Code.gs').then((r) => (r.ok ? r.text() : '')).then((t) => { script = t; }).catch(() => {});
 }
-async function copyScript(d, el) {
-  // Shown here, because a toast would be behind this window.
-  try { if (!script) throw 0; await navigator.clipboard.writeText(script); el.textContent = 'Copied'; } catch {
-    $('.error', settings).textContent = script ? 'This browser did not allow copying.' : 'The script has not loaded. Check your connection, then open Settings again.';
-  }
+const settingsError = (m) => { const e = $('.error', settings); if (e) e.textContent = m; };
+async function drawPeople() {
+  let list; try { list = await shared.people(); } catch (e) { settingsError(e.message); return; }
+  const box = $('#people'); if (!box) return;
+  box.innerHTML = list.sort((a, b) => (b.role === 'owner') - (a.role === 'owner')).map((p) => `<div class="line"><div><strong>${esc(p.displayName || p.emailAddress || 'Anyone with the link')}</strong><br><span class="soft small">${esc(p.emailAddress)}</span></div>${p.role === 'owner' ? '<span class="soft small">Owner</span>' : `<button type="button" class="btn plain danger" data-act="uninvite" data-id="${esc(p.id)}" data-name="${esc(p.displayName || p.emailAddress || 'this link')}">Remove</button>`}</div>`).join('');
+}
+async function uninvite(d) {
+  if (!await ask(`Remove ${d.name}? They can no longer open the shared stock. Their past changes stay.`, 'Remove')) return;
+  try { await shared.uninvite(d.id); await drawPeople(); } catch (e) { settingsError(e.message); }
 }
 async function disconnect() {
-  if (!await ask('Disconnect this device? The Google Sheet keeps all its stock. This device goes back to the parts saved on it before.', 'Disconnect')) return;
-  shared.signOut(); localStorage.removeItem(LINK); location.reload();
+  if (!await ask('Disconnect this device? The stock stays in Google Drive. This device goes back to the parts saved on it before.', 'Disconnect')) return;
+  shared.disconnect(); dropToken(); location.reload();
 }
 
 /** Resolves to true only when the action button is pressed. */
@@ -550,8 +535,8 @@ function exportHistory() {
 /** Start the shared stock from a full copy, with its history. Only works while it is empty. */
 const upload = (from) => change((s) => { if (s.parts.length || s.locations.length || s.txns.length) throw new Error('The shared stock is no longer empty, so nothing was copied.'); return { ...from, sample: false }; });
 const acts = {
-  sync: () => sync(), 'sign-out': () => { settings.close(); shared.signOut(); state = shared.state; render(); }, settings: settingsForm, 'copy-script': copyScript, disconnect,
-  'copy-local': async () => { await upload(localStock()); toast('Now shared with everyone who signs in'); },
+  sync: () => sync(true), reload: () => location.reload(), settings: settingsForm, uninvite, disconnect,
+  'copy-local': async () => { await upload(localStock()); toast('Now shared with everyone you invite'); },
   close: (d, el) => { const box = el.closest('dialog'); if (box) box.close(); else location.hash = 'parts'; },
   txn: (d) => txnForm(d.type, [{ part: d.part, loc: d.loc }]),
   'count-shelf': (d) => txnForm('count', [...c.stockOf(state)].filter(([, m]) => m.has(d.id)).map(([p]) => ({ part: p, loc: d.id }))),
@@ -578,7 +563,7 @@ document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const y = scrollY, inDialog = el.closest('dialog');
   if (shared) el.disabled = true;
-  try { await acts[el.dataset.act](el.dataset, el); if (!inDialog && !dialog.open && !shelfDialog.open && !settings.open) { render(); scrollTo(0, y); } } catch (err) { if (shared && !shared.signedIn()) render(); toast(err.message); }
+  try { await acts[el.dataset.act](el.dataset, el); if (!inDialog && !dialog.open && !shelfDialog.open && !settings.open) { render(); scrollTo(0, y); } } catch (err) { if (shared && !shared.connected()) render(); toast(err.message); }
   el.disabled = false;
 });
 view.addEventListener('input', (e) => {
@@ -593,7 +578,7 @@ view.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.target.id !== 'q') return;
   const p = c.findPart(state, e.target.value); if (p) { ui.q = ''; location.hash = 'part/' + p.id; }
 });
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); ($('#add-part input') || view).focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { if (invited() && !shared && !settings.open) settingsForm(); render(); scrollTo(0, 0); ($('#add-part input') || view).focus({ preventScroll: true }); });
 render();
-if (shared) sync();
+if (shared) sync(); else if (invited()) settingsForm();
 navigator.serviceWorker?.register('sw.js').catch(() => {});

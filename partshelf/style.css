@@ -104,9 +104,7 @@ dt { color: var(--soft); } dd { margin: 0; font-weight: 700; overflow-wrap: anyw
 
 dialog { width: min(720px, 100vw - 24px); max-height: calc(100dvh - 24px); border: 0; border-radius: 12px; padding: 0; background: var(--bg); color: var(--ink); }
 #settings { width: min(560px, 100vw - 24px); }
-#settings ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
-#settings .extra ol { margin-top: 12px; }
-#settings hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
+.add { display: flex; gap: 8px; } .add .btn { flex: none; }
 #shelf-dialog { width: min(440px, 100vw - 24px); }
 dialog.ask { width: min(440px, 100vw - 24px); } .ask .btns { justify-content: flex-end; }
 #form-dialog:has(.counts) { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
@@ -177,8 +175,6 @@ label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; align-conten
 #toast { position: fixed; left: 50%; bottom: 96px; translate: -50% 0; background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 8px; font-weight: 700; z-index: 20; max-width: calc(100vw - 32px); width: max-content; }
 #toast:empty { display: none; }
 
-.signed-out nav, .signed-out #quick { display: none; }
-#sign-in { max-width: 520px; margin: 4vh auto; } #sign-in label { font-size: 16px; } #sign-in input { color: var(--ink); } #sign-in .error { color: #8f1610; }
 button:disabled { opacity: .55; cursor: wait; }
 
 @media (max-width: 820px) {

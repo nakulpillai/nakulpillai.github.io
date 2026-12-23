@@ -6,35 +6,27 @@ Parts, shelf locations and stock for a food service equipment sales and service 
 - `app.js`, `style.css`, `index.html`: the screens. No build step and no dependencies.
 - `sample.mjs`: made-up parts for trying the app.
 
-- `shared.mjs`, `sheet/Code.gs`, `config.js`: shared stock, described below.
+- `shared.mjs`, `google.mjs`: shared stock in Google Drive, described below.
 
 Until shared stock is set up, data is kept in the browser's `localStorage`, so each device has its own copy. The first visit starts with made-up test parts from `sample.mjs`.
 
-## Connect a Google Sheet
+## Share stock with Google Drive
 
-1. Make a new, blank Google Sheet and name it.
-2. In that sheet, open Extensions > Apps Script. Delete what is there, paste all of `sheet/Code.gs`, and save.
-3. Choose `setup` in the bar at the top and press Run. Google asks for permission. As it is your own script, Google may say it is not verified: choose Advanced to continue.
-4. Press Deploy > New deployment, and choose the type Web app. Set "Execute as" to **Me** and "Who has access" to **Anyone**. Deploy, and copy the web app link that ends in `/exec`.
-5. Reload the sheet. Use PartShelf > Add a person to make an access code for yourself and each member of staff.
-6. In PartShelf, press the gear at the top right, paste the link and your access code, and press Connect.
+1. Press the gear, then Connect Google Drive, and choose your Google account. PartShelf makes one file in your Drive, "PartShelf stock (do not edit)".
+2. Under People, enter a Google email and press Invite. Google sends that person an email with a link.
+3. They open the link in the email and sign in with the same account.
 
-The same steps, with a button that copies the script, are in the app under the gear. Each device is connected this way. To skip the link on every device, put it in `config.js` and publish: then people enter only their code.
+Your other devices need only step 1: they find the same file.
 
-"Anyone" lets staff devices reach the script. Without an access code from the People tab, the script answers nothing.
-
-- Anyone who can open the sheet can see the access codes, so share the sheet itself only with people you trust to manage it. Staff do not need it.
-- To end someone's access, delete their row on the People tab.
-- After changing `Code.gs`, use Deploy > Manage deployments > Edit > New version. The link stays the same.
+Sign-in uses the Google Cloud project of FD Dash (`google.mjs`). It needs the Drive and Sheets APIs turned on. While that project is in "Testing", every person must be on its list of test users.
 
 ## How sharing works
 
-- The app is where stock is changed. The Stock, Parts, Shelves and History tabs are written by the script for reading, and edits to them are overwritten or ignored. For bulk edits, use Import CSV in the app.
-- The hidden `_data` tab is the real record. Do not edit or delete it.
-- Each save says which revision it was based on, and saves take turns. If someone saved first, the device gets the newer stock, checks the change again and retries.
-- The script refuses any change that would take a shelf below zero, and sets the name and time on each entry itself.
-- Devices check for changes every 30 seconds. Without a connection the last known stock can be read, but not changed.
-- Every save reads the whole record, so saving slows down as history grows.
+- The file is a list of changes that only grows. A row counts only if it was worked out from every row that counts before it, so two people cannot sell the same last part. The second device checks its change again and retries.
+- The owner gives PartShelf access only to the file it makes. Invited people also allow Google Sheets, because Google has no narrower permission for opening a file someone else made.
+- Everyone invited can change the file, so invite only people you trust. Editing it by hand can break it. Drive keeps earlier versions.
+- Devices check for changes every 30 seconds. Google sign-ins last about an hour. After that the last known stock stays visible, and the next save or a press on Continue signs in again.
+- Without a connection stock can be read, but not changed.
 
 ## Develop
 
