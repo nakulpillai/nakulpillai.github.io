@@ -16,8 +16,10 @@ Until shared stock is set up, data is kept in the browser's `localStorage`, so e
 2. In that sheet, open Extensions > Apps Script. Delete what is there, paste all of `sheet/Code.gs`, and save.
 3. Choose `setup` in the bar at the top and press Run. Google asks for permission. As it is your own script, Google may say it is not verified: choose Advanced to continue.
 4. Press Deploy > New deployment, and choose the type Web app. Set "Execute as" to **Me** and "Who has access" to **Anyone**. Deploy, and copy the web app link that ends in `/exec`.
-5. Put that link in `config.js` and publish.
-6. Reload the sheet. Use PartShelf > Add a person to make an access code for yourself and each member of staff.
+5. Reload the sheet. Use PartShelf > Add a person to make an access code for yourself and each member of staff.
+6. In PartShelf, press the gear at the top right, paste the link and your access code, and press Connect.
+
+The same steps, with a button that copies the script, are in the app under the gear. Each device is connected this way. To skip the link on every device, put it in `config.js` and publish: then people enter only their code.
 
 "Anyone" lets staff devices reach the script. Without an access code from the People tab, the script answers nothing.
 

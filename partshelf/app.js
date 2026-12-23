@@ -3,16 +3,19 @@ import { sampleState } from './sample.mjs';
 import { SHEET_URL } from './config.js';
 import { createShared } from './shared.mjs';
 
-const KEY = 'partshelf:v1', WHO = 'partshelf:by';
+const KEY = 'partshelf:v1', WHO = 'partshelf:by', LINK = 'partshelf:sheet';
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 const num = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 3 });
 const money = (n) => '$' + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const view = $('#view'), dialog = $('#form-dialog'), shelfDialog = $('#shelf-dialog');
+const view = $('#view'), dialog = $('#form-dialog'), shelfDialog = $('#shelf-dialog'), settings = $('#settings');
 
 // ---- Saving ----
-// With config.js filled in, stock is shared and people sign in. Otherwise it stays in this browser.
-const shared = SHEET_URL ? createShared({ url: SHEET_URL }) : null;
+// With a Google Sheet connected, in Settings or for everyone in config.js, stock is shared and people sign in.
+// Otherwise it stays in this browser.
+const saved = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const sheetUrl = SHEET_URL || saved(LINK);
+const shared = sheetUrl ? createShared({ url: sheetUrl }) : null;
 let state = c.emptyState(), broken = false;
 function load() {
   const raw = localStorage.getItem(KEY);
@@ -54,22 +57,21 @@ const unit = (p, n) => (p.unit === 'each' ? '' : ' ' + p.unit);
 
 function render() {
   const [page, id] = location.hash.slice(1).split('/');
-  const pages = { parts: partsPage, part: partPage, shelves: shelvesPage, shelf: shelfPage, history: historyPage, data: dataPage };
+  const pages = { parts: partsPage, part: partPage, add: () => '<div id="add-part"></div>' };
   const name = pages[page] ? page : 'parts';
   if (shared && !shared.signedIn()) { signInPage(); return; }
   document.body.classList.remove('signed-out');
+  // Redrawing would wipe what is being typed into the new part form.
+  if (name === 'add' && !broken && $('#add-part')) return;
   if (broken) view.innerHTML = `<div class="empty"><h1>Saved data could not be read</h1><p>Nothing has been deleted. Restore your latest backup to carry on.</p><div class="btns"><button class="btn main" data-act="restore">Restore a backup</button></div></div>`;
   else view.innerHTML = (shared && !shared.online ? `<div class="notice" role="status"><span>No connection. ${shared.synced ? `Showing stock from ${esc(new Date(shared.synced).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. Changes cannot be saved.` : 'Stock has not loaded yet.'}</span><button class="btn plain" data-act="sync">Try again</button></div>` : '') + (state.sample ? `<div class="notice"><span>Test data: these parts are made up, and saved only on this device.</span><button class="btn plain" data-act="clear-sample">Clear and start with my own</button></div>` : '') + pages[name](id);
-  const tab = { part: 'parts', shelf: 'shelves' }[name] || name;
-  for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  // A part page has its own stock buttons, already filled in with that part.
-  $('#quick').hidden = broken || name === 'part' || !state.parts.some((p) => !p.archived);
   const live = state.parts.filter((p) => !p.archived), opts = (a) => [...new Set(a)].filter(Boolean).sort().map((v) => `<option value="${esc(v)}">`).join('');
   $('#part-options').innerHTML = opts(live.map(c.partLabel));
   $('#site-options').innerHTML = opts(state.locations.map((l) => l.site));
   $('#category-options').innerHTML = opts(live.map((p) => p.category));
   if (name === 'parts' && !broken) drawParts();
   if (name === 'history' && !broken) drawHistory();
+  if (name === 'add' && !broken) partForm();
 }
 
 function signInPage() {
@@ -92,7 +94,7 @@ const copyButton = () => { const s = shared && !shared.rev && shared.synced && l
 let behind = false;
 /** Show new stock without disturbing an open form or a search being typed. */
 function catchUp() {
-  if (dialog.open || shelfDialog.open || document.activeElement?.closest('#sign-in')) { behind = true; return; }
+  if (dialog.open || shelfDialog.open || settings.open || document.activeElement?.closest('#sign-in')) { behind = true; return; }
   behind = false;
   const typing = view.contains(document.activeElement) && document.activeElement.matches('input, select');
   if (typing) { drawParts(); if ($('#events')) drawHistory(); return; }
@@ -111,30 +113,22 @@ if (shared) {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   addEventListener('online', sync);
 }
-for (const d of [dialog, shelfDialog]) d.addEventListener('close', () => { if (behind) catchUp(); });
+for (const d of [dialog, shelfDialog, settings]) d.addEventListener('close', () => { if (behind) catchUp(); });
 
 const status = (p, q) => ({ out: '<span class="low out">Out of stock</span>', low: '<span class="low">Low</span>', ok: `<span class="soft">${esc(p.unit)}</span>` })[c.level(p, q)];
 
+const boxes = () => `<div class="boxes"><button data-act="part-form">Add a part</button><button data-act="count-part">Count a part</button><button data-act="find-part">Find a part</button></div>`;
 function partsPage() {
   if (shared && !state.parts.length) return !shared.synced ? '<p class="none">Loading the shared stock…</p>' : `<div class="empty"><h1>What's on your shelves?</h1>
     <p>Nothing has been added to the shared stock yet. Everyone who signs in will see what you add here.</p>
-    <div class="btns">${copyButton()}<button class="btn" data-act="part-form">Add a part</button><button class="btn" data-act="import">Import a spreadsheet</button></div></div>`;
+    ${boxes()}${copyButton() && `<div class="btns">${copyButton()}</div>`}</div>`;
   if (!state.parts.length) return `<div class="empty"><h1>What's on your shelves?</h1>
-    <p>Add parts one at a time, or bring in a spreadsheet with part numbers, shelves and quantities. To look around first, load the sample parts.</p>
-    <div class="btns"><button class="btn main" data-act="part-form">Add a part</button><button class="btn" data-act="import">Import a spreadsheet</button><button class="btn" data-act="sample">Load sample parts</button></div>
+    
+    ${boxes()}
     <p class="small">Everything is saved in this browser, on this device only.</p></div>`;
-  const live = state.parts.filter((p) => !p.archived), stock = c.stockOf(state);
-  const cats = [...new Set(live.map((p) => p.category))].filter(Boolean).sort();
-  if (ui.cat && !cats.includes(ui.cat)) ui.cat = '';
-  const low = live.filter((p) => c.needsOrder(p, c.total(stock, p.id))).length;
-  const value = live.reduce((a, p) => a + p.cost * c.total(stock, p.id), 0);
-  const shelves = new Set([...stock.values()].flatMap((m) => [...m.keys()])).size;
-  return `<div class="top"><h1>Parts</h1><div class="btns"><button class="btn" data-act="export">Download list</button><button class="btn main" data-act="part-form">New part</button></div></div>
-    <div class="figures"><button data-act="low" aria-pressed="${ui.low}"><b class="num">${low}</b>${ui.low ? 'to reorder, showing only these' : 'to reorder'}</button>
-      <div><b class="num">${num(live.length)}</b>part numbers</div><div><b class="num">${num(shelves)}</b>shelves in use</div><div><b class="num">$${num(Math.round(value))}</b>stock at cost</div></div>
-    <div class="filters"><input type="search" id="q" aria-label="Search parts" placeholder="Search or scan a part, model or shelf" value="${esc(ui.q)}" autocomplete="off">
-      <select id="cat" aria-label="Category"><option value="">All categories</option>${cats.map((x) => `<option ${x === ui.cat ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
-      <select id="arch" aria-label="Show"><option value="">Active parts</option><option value="1" ${ui.archived ? 'selected' : ''}>Archived parts</option></select></div>
+  return `<h1 class="unseen">Parts</h1>
+    ${boxes()}
+    <div class="find"><input type="search" id="q" aria-label="Search parts" placeholder="Search or scan a part, model or shelf" value="${esc(ui.q)}" autocomplete="off"></div>
     <div id="results"></div>`;
 }
 function shownParts() {
@@ -160,18 +154,21 @@ function partPage(id) {
   const p = part(id); if (!p) return '<p class="none">That part is not here. <a href="#parts">See all parts</a></p>';
   const at = [...(c.stockOf(state).get(id) || [])].map(([l, n]) => ({ ...loc(l), n })).sort(byShelf);
   const q = at.reduce((a, l) => a + l.n, 0), order = c.orderQty(p, q);
-  const rows = [['Fits', p.fits], ['Brand', p.brand], ['Category', p.category], ['Supplier', p.supplier], ['Barcode', p.barcode], ['Cost', money(p.cost)], ['Price', money(p.price)], ['Reorder point', p.min ? num(p.min) : 'Not set'], ['Order up to', p.target ? num(p.target) : '']].filter((r) => r[1]);
-  const past = state.txns.filter((t) => t.lines.some((l) => l.part === id)).reverse();
+  // Same fields, names and order as the Add a part form.
+  const show = (label, value, cls = '') => `<div class="${cls}"><dt>${label}</dt><dd>${value === '' || value == null ? '<span class="soft">Not entered</span>' : esc(value)}</dd></div>`;
+  const places = at.length ? at : [{ ...loc(p.home), n: 0 }];
+  // Shelf A, row 01 is saved as A-01.
+  const place = (l) => {
+    const code = l.code || '', cut = code.lastIndexOf('-'), split = cut > 0 && cut < code.length - 1;
+    return show('Shelf number', split ? code.slice(0, cut) : code) + show('Row number', split ? code.slice(cut + 1) : '') + show('Count', num(l.n) + unit(p), 'wide') + show('Warehouse, room or van', l.site, 'wide');
+  };
   const act = (type, label, cls = '') => `<button class="btn ${cls}" data-act="txn" data-type="${type}" data-part="${esc(id)}">${label}</button>`;
-  return `<div class="top"><div><p class="soft">${esc(p.sku)}${p.archived ? ' · Archived' : ''}</p><h1>${esc(p.name)}</h1></div>
-      <div class="btns">${p.archived ? `<button class="btn main" data-act="unarchive-part" data-id="${esc(id)}">Restore part</button>` : act('receive', 'Add stock', 'main') + act('sale', 'Remove stock') + act('move', 'Move') + act('count', 'Count')}</div></div>
-    <div class="split"><div>
-      <section><div class="line"><h2>On the shelf</h2><b class="num">${num(q)}${esc(unit(p))}</b></div>
-        ${at.map((l) => `<div class="line"><a href="#shelf/${esc(l.id)}">${esc(l.site)} ${esc(l.code)}</a><b class="num">${num(l.n)}</b></div>`).join('') || '<p class="none">None in stock.</p>'}
-        ${order ? `<p style="margin-top:14px"><span class="low ${q <= 0 ? 'out' : ''}" style="margin:0">Order ${num(order)}</span></p>` : ''}</section>
-      <section><h2>History</h2>${past.slice(0, 50).map((t) => event(t, id)).join('') || '<p class="none">No stock changes yet.</p>'}${past.length > 50 ? '<p class="none">Older entries are on the History page.</p>' : ''}</section>
-    </div><section><h2>Details</h2><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-      ${p.archived ? '' : `<div class="btns" style="margin-top:20px"><button class="btn" data-act="part-form" data-id="${esc(id)}">Edit details</button><button class="btn plain danger" data-act="archive-part" data-id="${esc(id)}">Archive</button></div>`}</section></div>`;
+  return `<a class="back" href="#parts">All parts</a><div class="top sheet"><div>${p.archived ? '<p class="soft">Archived</p>' : ''}<h1>Part details</h1></div>
+      <div class="btns">${p.archived ? `<button class="btn main" data-act="unarchive-part" data-id="${esc(id)}">Restore part</button>` : act('count', 'Count this part', 'main')}</div></div>
+    <div class="sheet"><dl class="grid">${show('Name', p.name, 'wide')}${show('Number', p.sku, 'wide')}${places.map(place).join('')}${at.length > 1 ? show('Total count', num(q) + unit(p), 'wide') : ''}</dl>
+      ${order ? `<p style="margin-top:14px"><span class="low ${q <= 0 ? 'out' : ''}" style="margin:0">Order ${num(order)}</span></p>` : ''}
+      <details class="extra"><summary><span class="show">Show more details</span><span class="hide">Hide details</span></summary><dl class="grid">${show('Fits which equipment or models', p.fits, 'wide')}${show('Brand', p.brand)}${show('Category', p.category)}${show('Supplier', p.supplier)}${show('Barcode', p.barcode)}${show('Cost', p.cost ? money(p.cost) : '')}${show('Price', p.price ? money(p.price) : '')}${show('Reorder point', p.min ? num(p.min) : '')}${show('Order up to', p.target ? num(p.target) : '')}${show('Counted in', p.unit)}</dl></details>
+      ${p.archived ? '' : `<div class="btns" style="margin-top:20px"><button class="btn" data-act="part-form" data-id="${esc(id)}">Edit details</button><button class="btn plain danger" data-act="archive-part" data-id="${esc(id)}">Archive</button></div>`}</div>`;
 }
 
 function shelvesPage() {
@@ -227,8 +224,7 @@ function dataPage() {
   if (shared) return `<h1>Data</h1><div class="cards">
     <section><h2>Your account</h2><p>Signed in as ${esc(shared.person?.name)}. Your name goes on every change you make.</p><div class="btns"><button class="btn" data-act="sign-out">Sign out</button></div></section>
     <section><h2>Spreadsheet</h2><p>Import a CSV file with one row per part per shelf. Known part numbers are updated, and quantities replace what is on that shelf, for everyone.</p><div class="btns"><button class="btn main" data-act="import">Import CSV</button><button class="btn" data-act="template">Download a blank template</button></div></section>
-    <section><h2>Backup</h2><p>Save a copy of the shared stock and its history. A backup can be restored only while the shared stock is still empty.</p><div class="btns"><button class="btn" data-act="backup">Download backup</button>${shared.rev || !shared.synced ? '' : '<button class="btn" data-act="restore">Restore a backup</button>'}${copyButton()}</div></section>
-    <section><h2>Google Sheet</h2><p>Stock is kept in your Google Sheet, where you can read it, filter it and make charts. Make changes here, not on the sheet: edits to its tabs are overwritten.</p><p>To add or remove people, use the PartShelf menu and the People tab on the sheet.</p></section></div>`;
+    <section><h2>Backup</h2><p>Save a copy of the shared stock and its history. A backup can be restored only while the shared stock is still empty.</p><div class="btns"><button class="btn" data-act="backup">Download backup</button>${shared.rev || !shared.synced ? '' : '<button class="btn" data-act="restore">Restore a backup</button>'}${copyButton()}</div></section></div>`;
   return `<h1>Data</h1><div class="cards">
     <section><h2>Backup</h2><p>Everything is saved in this browser, on this device only. Clearing browser data deletes it, so keep a backup somewhere else.</p><div class="btns"><button class="btn main" data-act="backup">Download backup</button><button class="btn" data-act="restore">Restore a backup</button></div></section>
     <section><h2>Spreadsheet</h2><p>Import a CSV file with one row per part per shelf. Known part numbers are updated, and quantities replace what is on that shelf.</p><div class="btns"><button class="btn main" data-act="import">Import CSV</button><button class="btn" data-act="template">Download a blank template</button></div></section>
@@ -243,13 +239,13 @@ function openForm(box, html, submit) {
     e.preventDefault();
     const b = $('.end .main', form); if (b.disabled) return;
     b.disabled = true;
-    try { await submit(Object.fromEntries(new FormData(form)), form); if ($('form', box) === form) { behind = false; box.close(); } render(); } catch (err) {
-      if (shared && !shared.signedIn()) { dialog.close(); shelfDialog.close(); render(); toast(err.message); } else $('.error', form).textContent = err.message;
+    try { await submit(Object.fromEntries(new FormData(form)), form, e.submitter); if ($('form', box) === form) { behind = false; box.close?.(); } render(); } catch (err) {
+      if (shared && !shared.signedIn()) { dialog.close(); shelfDialog.close(); render(); toast(err.message); } else { const box = $('.error', form); box.textContent = err.message; box.scrollIntoView({ block: 'nearest' }); }
     }
     b.disabled = false;
   });
   form.addEventListener('input', () => { $('.error', form).textContent = ''; });
-  box.showModal();
+  box.showModal?.();
   return form;
 }
 const end = (label) => `<div class="end"><p class="error" role="alert"></p><button type="button" class="btn plain" data-act="close">Cancel</button><button class="btn main">${label}</button></div>`;
@@ -258,17 +254,51 @@ const decimal = 'inputmode="decimal"';
 
 function partForm(id) {
   const p = part(id) || {}, n = (v) => v || '';
-  openForm(dialog, `<h2 id="form-title">${id ? 'Edit part' : 'New part'}</h2><div class="grid">
-    ${field('sku', 'Part number', p.sku, id ? '' : 'autofocus')}${field('name', 'Name', p.name)}
+  const lastSite = state.locations.at(-1)?.site || 'Main warehouse';
+  const sites = [...new Set([lastSite, ...state.locations.map((l) => l.site)])].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  // A new part is filled in on its own page. Editing opens over the part.
+  const form = openForm(id ? dialog : $('#add-part'), `${id ? '<h2 id="form-title">Edit part</h2><div class="grid">' : `<div class="form-top"><h1>Add a part</h1><button type="button" class="btn plain x" data-act="close" aria-label="Close without saving"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <div class="grid">${field('name', 'Name', '', '', 'wide')}${field('sku', 'Number', '', '', 'wide')}${field('shelf', 'Shelf number')}${field('row', 'Row number')}${field('count', 'Count', '', decimal, 'wide')}<label class="wide">Warehouse, room or van<select name="site">${sites.map((s) => `<option value="${esc(s)}" ${s === lastSite ? 'selected' : ''}>${esc(s)}</option>`).join('')}<option value="+">New warehouse, room or van…</option></select></label><label class="wide" id="new-site" hidden>Name of the new warehouse, room or van<input name="newSite" autocomplete="off"></label></div><details class="extra"><summary><span class="show">Show more details</span><span class="hide">Hide details</span></summary><div class="grid">`}
+    ${id ? field('sku', 'Part number', p.sku) + field('name', 'Name', p.name) : ''}
     ${field('fits', 'Fits which equipment or models', p.fits, '', 'wide')}
     ${field('brand', 'Brand', p.brand)}${field('category', 'Category', p.category, 'list="category-options"')}
     ${field('supplier', 'Supplier', p.supplier)}${field('barcode', 'Barcode', p.barcode)}
     ${field('cost', 'Cost', n(p.cost), decimal)}${field('price', 'Price', n(p.price), decimal)}
     ${field('min', 'Reorder point', n(p.min), decimal)}${field('target', 'Order up to', n(p.target), decimal)}
-    ${field('unit', 'Counted in (each, foot, pack)', p.unit || 'each')}</div>${end(id ? 'Save' : 'Add part')}`, async (d) => {
+    ${field('unit', 'Counted in (each, foot, pack)', p.unit || 'each')}</div>${id ? end('Save') : '</details><div class="end"><p class="error" role="alert"></p><button class="btn main">Save</button><button class="btn again" name="again" value="1">Save and create new</button></div>'}`, async (d, old, pressed) => {
     const nid = id || c.newId();
-    await change((s) => c.savePart(s, { ...d, id: nid }));
+    const lid = c.newId();
+    await change((s) => {
+      let next = c.savePart(s, { ...d, id: nid, home: p.home });
+      if (id) return next;
+      const shelf = d.shelf.trim(), row = d.row.trim(), qty = c.amount(d.count, 'Count');
+      if (!shelf && !row && !qty && d.site !== '+') return next;
+      if (!shelf) throw new Error('Enter a shelf number.');
+      // Shelf A, row 01 is the shelf A-01. Use it if it is already there.
+      const typed = d.newSite.trim();
+      if (d.site === '+' && !typed) throw new Error('Enter a name for the new warehouse, room or van.');
+      const site = d.site === '+' ? sites.find((x) => x.toLowerCase() === typed.toLowerCase()) || typed : d.site, code = [shelf, row].filter(Boolean).join('-');
+      const find = (st) => st.locations.find((l) => !l.archived && l.site.toLowerCase() === site.toLowerCase() && l.code.toLowerCase() === code.toLowerCase());
+      if (!find(next)) next = c.saveLocation(next, { id: lid, site, code });
+      // With none in stock there is nothing to count in, so remember the shelf on the part.
+      if (!qty) return c.savePart(next, { ...d, id: nid, home: find(next).id });
+      return c.record(next, { type: 'count', lines: [{ part: nid, loc: find(next).id, qty }], note: 'Opening stock', by: localStorage.getItem(WHO) });
+    });
+    if (!id && pressed?.name === 'again') {
+      // Start a blank form in the same warehouse, ready to type the next name.
+      const site = (d.site === '+' ? d.newSite.trim() : d.site).toLowerCase(), open = $('.extra', old).open;
+      partForm();
+      const next = $('#add-part form'), same = [...next.elements.site.options].find((o) => o.value.toLowerCase() === site);
+      if (same) next.elements.site.value = same.value;
+      $('.extra', next).open = open;
+      toast(`${d.name.trim()} added`); scrollTo(0, 0); next.elements.name.focus({ preventScroll: true });
+      return;
+    }
     toast(id ? 'Part saved' : 'Part added'); location.hash = 'part/' + nid;
+  });
+  if (!id) form.elements.site.addEventListener('change', (e) => {
+    const box = $('#new-site', form); box.hidden = e.target.value !== '+';
+    if (!box.hidden) $('input', box).focus();
   });
 }
 
@@ -294,7 +324,7 @@ function txnForm(type, preset = [{}]) {
   const dir = c.TYPES[type].dir, g = GROUPS[dir], many = Object.keys(g.types).length > 1;
   const form = openForm(dialog, `<h2 id="form-title">${g.title}</h2>
     ${many ? `<fieldset class="types" aria-label="Reason">${Object.entries(g.types).map(([k, t]) => `<label><input type="radio" name="type" value="${k}" ${k === type ? 'checked' : ''}>${t}</label>`).join('')}</fieldset>` : ''}
-    <div id="lines"></div><div><button type="button" class="btn" id="add-line">Add another part</button></div>
+    <div id="lines"></div>${dir === 'count' ? '' : '<div><button type="button" class="btn" id="add-line">Add another part</button></div>'}
     <div class="grid"><label id="ref-label"><span></span><input name="ref" autocomplete="off"></label><label id="party-label"><span></span><input name="party" autocomplete="off"></label>
     ${field('note', 'Note (optional)', '', '', shared ? 'wide' : '')}${shared ? '' : field('by', 'Your name (optional)', localStorage.getItem(WHO) || '')}</div>${end(g.save)}`, async (d) => {
     const lines = [...box.children].map((el) => ({ part: c.findPart(state, $('.p', el).value)?.id, loc: $('.l', el).value, to: $('.t', el)?.value, qty: $('.n', el).value, price: $('.m', el)?.value }));
@@ -310,25 +340,51 @@ function txnForm(type, preset = [{}]) {
     let ls = state.locations.filter((l) => !l.archived).sort(byShelf);
     const only = (dir === 'out' || dir === 'move') && !target;
     if (only) ls = p ? ls.filter((l) => at.has(l.id)) : [];
-    const most = [...at].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const most = [...at].sort((a, b) => b[1] - a[1])[0]?.[0] ?? p?.home;
     const pick = ls.some((l) => l.id === sel) ? sel : target ? '' : ls.some((l) => l.id === most) ? most : ls.length === 1 ? ls[0].id : '';
     const none = only && !ls.length ? (p ? 'None in stock' : 'Choose a part first') : 'Choose a shelf';
     el.innerHTML = `<option value="">${none}</option>` + ls.map((l) => `<option value="${esc(l.id)}" ${l.id === pick ? 'selected' : ''}>${esc(l.site)} ${esc(l.code)}${at.has(l.id) ? ` (${num(at.get(l.id))} here)` : ''}</option>`).join('') + (only ? '' : '<option value="+">New shelf…</option>');
     el.dataset.was = el.value;
   };
+  /** When counting, show what is recorded for the chosen part on the chosen shelf. */
+  const existing = (el) => {
+    const h = $('.h', el); if (!h) return;
+    const p = c.findPart(state, $('.p', el).value), l = $('.l', el).value;
+    h.value = p && l ? num(c.stockOf(state).get(p.id)?.get(l) || 0) : '';
+  };
+  /** When counting, list the parts to tap until one is chosen. */
+  const drawPicks = (el, p) => {
+    const list = $('.picks', el); if (!list) return;
+    const stock = c.stockOf(state), max = 200;
+    // The dot is part of a chosen part's label, so it should not stop a match.
+    const found = p ? [] : state.parts.filter((x) => !x.archived && c.matches(x, $('.p', el).value, '·')).sort((a, b) => a.sku.localeCompare(b.sku, undefined, { numeric: true }));
+    list.hidden = !found.length;
+    list.innerHTML = found.slice(0, max).map((x) => `<button type="button" class="pick" data-pick="${esc(x.id)}"><span><strong>${esc(x.name)}</strong><span class="soft small">${esc(x.sku)}</span></span><b class="num">${num(c.total(stock, x.id))}</b></button>`).join('') + (found.length > max ? `<p class="soft small">${num(found.length - max)} more. Type to narrow the list.</p>` : '');
+    list.scrollTop = 0;
+  };
   const refresh = (el, sel) => {
     const p = c.findPart(state, $('.p', el).value), l = $('.l', el), t = $('.t', el), m = $('.m', el), k = kind();
     shelfOptions(l, p, sel ?? l.value);
+    existing(el);
+    drawPicks(el, p);
     if (t) shelfOptions(t, p, t.value, true);
     if (m) { m.closest('label').hidden = k === 'return' || k === 'scrap'; $('span', m.closest('label')).textContent = k === 'receive' ? 'Cost each' : 'Price each'; m.placeholder = p ? (k === 'receive' ? p.cost : p.price) : ''; }
-    $('.hint', el).textContent = p ? `${num(c.total(c.stockOf(state), p.id))}${unit(p)} in stock altogether` : $('.p', el).value.trim() ? 'No such part. Add it from the Parts page.' : '';
+    $('.hint', el).textContent = (dir === 'count' && countHint(el)) || (p ? `${num(c.total(c.stockOf(state), p.id))}${unit(p)} in stock altogether` : $('.p', el).value.trim() ? 'No such part. Add it from the Parts page.' : '');
+  };
+  /** When counting, say which shelf is being counted, or how many parts match so far. */
+  const countHint = (el) => {
+    const v = $('.p', el).value, p = c.findPart(state, v), l = $('.l', el).value;
+    if (p) return l ? `Counting ${c.locName(state, l)}` : 'Choose a shelf to count';
+    const n = v.trim() ? state.parts.filter((x) => !x.archived && c.matches(x, v, '·')).length : 0;
+    return n ? `${num(n)} part${n > 1 ? 's match' : ' matches'}. Choose from the list.` : '';
   };
   const add = ({ part: pid, loc: lid, focus } = {}) => {
-    const el = document.createElement('div'); el.className = 'item';
+    const el = document.createElement('div'); el.className = dir === 'count' ? 'item count' : 'item';
     const p = part(pid);
-    el.innerHTML = `<label>Part<input class="p" list="part-options" placeholder="Type or scan a part number" value="${p ? esc(c.partLabel(p)) : ''}" autocomplete="off"></label>
-      <label>${dir === 'move' ? 'From' : 'Shelf'}<select class="l"></select></label>${dir === 'move' ? '<label>To<select class="t"></select></label>' : ''}
-      <label class="third">${dir === 'count' ? 'Counted' : 'Quantity'}<input class="n" ${decimal} autocomplete="off"></label>
+    el.innerHTML = `<label>${dir === 'count' ? 'Search for a part' : 'Part'}<input class="p" ${dir === 'count' ? '' : 'list="part-options"'} placeholder="${dir === 'count' ? 'Name or part number' : 'Type or scan a part number'}" value="${p ? esc(c.partLabel(p)) : ''}" autocomplete="off"></label>
+      ${dir === 'count' ? '<div class="picks" role="group" aria-label="Parts"></div>' : ''}<label class="where">${dir === 'move' ? 'From' : 'Shelf'}<select class="l"></select></label>${dir === 'move' ? '<label>To<select class="t"></select></label>' : ''}
+      ${dir === 'count' ? '<label class="third">Existing Count<input class="h num" readonly placeholder="Pick a part" autocomplete="off"></label>' : ''}
+      <label class="third">${dir === 'count' ? 'Count' : 'Quantity'}<input class="n" ${decimal} autocomplete="off"></label>
       ${dir === 'in' || dir === 'out' ? `<label class="third"><span></span><input class="m" ${decimal} autocomplete="off"></label>` : ''}
       <div class="foot"><span class="hint small soft"></span><button type="button" class="btn plain rm">Remove line</button></div>`;
     box.append(el); refresh(el, lid); tidy();
@@ -343,16 +399,123 @@ function txnForm(type, preset = [{}]) {
   box.addEventListener('input', (e) => { if (e.target.matches('.p')) refresh(e.target.closest('.item'), ''); });
   box.addEventListener('change', (e) => {
     const s = e.target; if (!s.matches('select')) return;
-    if (s.value !== '+') { s.dataset.was = s.value; return; }
+    if (s.value !== '+') { s.dataset.was = s.value; refresh(s.closest('.item')); return; }
     s.value = s.dataset.was;
-    shelfForm(null, (id) => { for (const el of box.children) refresh(el); s.value = id; s.dataset.was = id; });
+    shelfForm(null, (id) => { for (const el of box.children) refresh(el); s.value = id; s.dataset.was = id; refresh(s.closest('.item')); });
   });
   // Barcode scanners press Enter after the number. Go to the quantity instead of saving.
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.p')) { e.preventDefault(); if (c.findPart(state, e.target.value)) $('.n', e.target.closest('.item')).focus(); } });
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('.pick'); if (!b) return;
+    const el = b.closest('.item');
+    $('.p', el).value = c.partLabel(part(b.dataset.pick)); refresh(el, ''); $('.n', el).focus();
+  });
   box.addEventListener('click', (e) => { if (e.target.matches('.rm')) { e.target.closest('.item').remove(); tidy(); } });
-  $('#add-line', form).addEventListener('click', () => add({ focus: true }));
+  $('#add-line', form)?.addEventListener('click', () => add({ focus: true }));
   form.addEventListener('change', (e) => { if (e.target.name === 'type') labels(); });
   preset.forEach((x, i) => add({ ...x, focus: i === 0 })); labels();
+}
+
+/** Count many parts at once: one row per part per shelf. Rows left blank are not counted. */
+function countTable() {
+  const stock = c.stockOf(state), last = new Map(), open = (id) => (loc(id) && !loc(id).archived ? id : '');
+  for (const t of state.txns) for (const l of t.lines) last.set(l.part, l.to || l.from);
+  const shelves = state.locations.filter((l) => !l.archived).sort(byShelf);
+  const rows = state.parts.filter((p) => !p.archived).sort((a, b) => a.sku.localeCompare(b.sku, undefined, { numeric: true })).flatMap((p) => {
+    const at = [...(stock.get(p.id) || [])];
+    // With none in stock, use the shelf it was given or was last on.
+    return at.length ? at.map(([l, n]) => ({ p, l, n })) : [{ p, l: open(last.get(p.id)) || open(p.home), n: 0 }];
+  });
+  const form = openForm(dialog, `<h2 id="form-title">Count stock</h2>
+    <input type="search" id="count-q" aria-label="Search for a part" placeholder="Search or scan a part" autocomplete="off">
+    <table class="counts"><thead><tr><th scope="col">Part number</th><th scope="col">Existing count</th><th scope="col">Count</th></tr></thead><tbody>${rows.map(({ p, l, n }) => `<tr data-part="${esc(p.id)}" data-loc="${esc(l)}"><th scope="row"><strong>${esc(p.sku)}</strong><span class="soft small">${esc(p.name)}</span>${l ? `<span class="soft small">${esc(c.locName(state, l))}</span>` : `<select aria-label="Shelf for ${esc(p.sku)}"><option value="">Choose a shelf</option>${shelves.map((x) => `<option value="${esc(x.id)}">${esc(x.site)} ${esc(x.code)}</option>`).join('')}<option value="+">New shelf…</option></select>`}</th>
+      <td class="num">${num(n)}${esc(unit(p))}</td><td><input class="n num" ${decimal} aria-label="Count for ${esc(p.sku)}${l ? ', ' + esc(c.locName(state, l)) : ''}" autocomplete="off"></td></tr>`).join('')}</tbody></table>
+    <p class="none" id="count-none" hidden>No parts match.</p>
+    <div class="grid">${field('note', 'Note (optional)', '', '', shared ? 'wide' : '')}${shared ? '' : field('by', 'Your name (optional)', localStorage.getItem(WHO) || '')}</div>${end('Save count')}`, async (d) => {
+    const lines = trs.filter((r) => $('.n', r).value.trim()).map((r) => ({ part: r.dataset.part, loc: r.dataset.loc, qty: $('.n', r).value }));
+    if (!lines.length) throw new Error('Enter a count for at least one part.');
+    await change((s) => c.record(s, { ...d, type: 'count', lines }));
+    try { if (!shared) localStorage.setItem(WHO, d.by.trim()); } catch { /* only a convenience */ }
+    toast('Count saved');
+  });
+  const trs = [...form.querySelectorAll('.counts tbody tr')], q = $('#count-q', form);
+  q.addEventListener('input', () => {
+    for (const r of trs) r.hidden = !c.matches(part(r.dataset.part), q.value, r.dataset.loc ? c.locName(state, r.dataset.loc) : '');
+    $('#count-none', form).hidden = trs.some((r) => !r.hidden);
+  });
+  form.addEventListener('change', (e) => {
+    const s = e.target; if (!s.matches('.counts select')) return;
+    const r = s.closest('tr');
+    if (s.value !== '+') { r.dataset.loc = s.value; return; }
+    s.value = r.dataset.loc;
+    shelfForm(null, (id) => {
+      for (const x of form.querySelectorAll('.counts select')) x.lastElementChild.before(new Option(`${loc(id).site} ${loc(id).code}`, id));
+      s.value = id; r.dataset.loc = id;
+    });
+  });
+  // Enter goes to the next count, so a scan or a typed number never saves early.
+  form.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !(e.target === q || e.target.matches('.n'))) return;
+    e.preventDefault();
+    const shown = trs.filter((r) => !r.hidden), next = shown[e.target === q ? 0 : shown.indexOf(e.target.closest('tr')) + 1];
+    if (next) $('.n', next).focus(); else if (e.target !== q) $('.end .main', form).focus();
+  });
+}
+
+// ---- Settings ----
+/** Only a published Apps Script link will do, so say what is wrong with anything else. */
+function checkLink(link) {
+  link = link.trim();
+  if (!link) throw new Error('Paste the link to your sheet.');
+  if (/^https:\/\/script\.google\.com\/(a\/)?macros\/([^/]+\/)?s\/[\w-]+\/exec$/.test(link)) return link;
+  if (link.includes('docs.google.com')) throw new Error('That link opens the sheet itself. PartShelf needs the web app link, which ends in /exec. The steps below show how to get it.');
+  if (/\/dev$/.test(link)) throw new Error('That is the test link. Use the one that ends in /exec.');
+  throw new Error('That is not a web app link. It should start with https://script.google.com and end in /exec.');
+}
+let script = '';
+function settingsForm() {
+  if (shared) {
+    const who = shared.signedIn() && shared.person;
+    settings.innerHTML = `<form method="dialog"><h2 id="settings-title">Settings</h2>
+      <div><strong>Connected to a Google Sheet</strong><p class="soft">${who ? `Signed in as ${esc(who.name)}. ${shared.online ? 'Everyone who signs in shares this stock.' : 'There is no connection right now.'}` : 'Nobody is signed in on this device.'}</p></div>
+      <p>To add or remove people, use the PartShelf menu and the People tab on the sheet.</p>
+      <div class="btns">${who ? '<button type="button" class="btn" data-act="sign-out">Sign out</button>' : ''}${SHEET_URL ? '' : '<button type="button" class="btn plain danger" data-act="disconnect">Disconnect this device</button>'}</div>
+      <div class="end"><button class="btn main">Done</button></div></form>`;
+    settings.showModal(); return;
+  }
+  openForm(settings, `<h2 id="settings-title">Settings</h2>
+    <div><strong>Connect a Google Sheet</strong><p class="soft">Keep stock in one sheet that everyone shares, instead of only on this device.</p></div>
+    ${window.PREVIEW ? '<p class="notice">This preview page is not allowed to reach Google, so connecting works only in the live app.</p>' : ''}
+    ${field('link', 'Web app link, ending in /exec', '', 'type="url" inputmode="url"')}${field('code', 'Your access code', '', 'type="password"')}
+    <details class="extra"><summary><span class="show">How to get these</span><span class="hide">Hide steps</span></summary><ol>
+      <li>Make a new Google Sheet. In it, open Extensions, then Apps Script.</li>
+      <li>Delete what is there, paste the PartShelf script and save. <button type="button" class="btn plain" data-act="copy-script">Copy the script</button></li>
+      <li>Choose <b>setup</b> at the top and press Run. Allow the permissions. If Google says the app is not verified, choose Advanced: it is your own script.</li>
+      <li>Press Deploy, New deployment, Web app. Set “Execute as” to Me and “Who has access” to Anyone. Copy the link it gives you.</li>
+      <li>Reload the sheet. Use PartShelf, Add a person to make your access code.</li></ol></details>
+    ${end('Connect')}`, async (d) => {
+    const link = checkLink(d.link);
+    if (!d.code.trim()) throw new Error('Enter your access code.');
+    if (window.PREVIEW) throw new Error('This link looks right, but the preview cannot reach Google. Connect in the live app.');
+    try { await createShared({ url: link }).signIn(d.code); } catch (e) {
+      throw e.kind === 'offline' ? new Error('No answer from that link. Check your connection, and that “Who has access” is set to Anyone.') : e;
+    }
+    localStorage.setItem(LINK, link);
+    location.reload();
+    await new Promise(() => {}); // Keep the form as it is until the page has reloaded.
+  });
+  // Fetched now, because some browsers only allow copying straight after a press.
+  if (!script) fetch('sheet/Code.gs').then((r) => (r.ok ? r.text() : '')).then((t) => { script = t; }).catch(() => {});
+}
+async function copyScript(d, el) {
+  // Shown here, because a toast would be behind this window.
+  try { if (!script) throw 0; await navigator.clipboard.writeText(script); el.textContent = 'Copied'; } catch {
+    $('.error', settings).textContent = script ? 'This browser did not allow copying.' : 'The script has not loaded. Check your connection, then open Settings again.';
+  }
+}
+async function disconnect() {
+  if (!await ask('Disconnect this device? The Google Sheet keeps all its stock. This device goes back to the parts saved on it before.', 'Disconnect')) return;
+  shared.signOut(); localStorage.removeItem(LINK); location.reload();
 }
 
 /** Resolves to true only when the action button is pressed. */
@@ -386,17 +549,22 @@ function exportHistory() {
 /** Start the shared stock from a full copy, with its history. Only works while it is empty. */
 const upload = (from) => change((s) => { if (s.parts.length || s.locations.length || s.txns.length) throw new Error('The shared stock is no longer empty, so nothing was copied.'); return { ...from, sample: false }; });
 const acts = {
-  sync: () => sync(), 'sign-out': () => { shared.signOut(); state = shared.state; },
+  sync: () => sync(), 'sign-out': () => { settings.close(); shared.signOut(); state = shared.state; render(); }, settings: settingsForm, 'copy-script': copyScript, disconnect,
   'copy-local': async () => { await upload(localStock()); toast('Now shared with everyone who signs in'); },
-  close: (d, el) => el.closest('dialog').close(),
+  close: (d, el) => { const box = el.closest('dialog'); if (box) box.close(); else location.hash = 'parts'; },
   txn: (d) => txnForm(d.type, [{ part: d.part, loc: d.loc }]),
   'count-shelf': (d) => txnForm('count', [...c.stockOf(state)].filter(([, m]) => m.has(d.id)).map(([p]) => ({ part: p, loc: d.id }))),
-  'part-form': (d) => partForm(d.id), 'shelf-form': (d) => shelfForm(d.id),
+  'part-form': (d) => { if (d.id) partForm(d.id); else location.hash = 'add'; }, 'shelf-form': (d) => shelfForm(d.id),
   'archive-part': async (d) => { await change((s) => c.archivePart(s, d.id)); toast('Part archived'); }, 'unarchive-part': (d) => change((s) => c.archivePart(s, d.id, false)),
   'archive-shelf': async (d) => { await change((s) => c.archiveLocation(s, d.id)); toast('Shelf archived'); location.hash = 'shelves'; }, 'unarchive-shelf': (d) => change((s) => c.archiveLocation(s, d.id, false)),
   undo: async (d) => { if (await ask('Undo this change? The stock goes back, and both entries stay in the history.', 'Undo change')) { await change((s) => c.undo(s, d.id, { by: localStorage.getItem(WHO) })); toast('Undone'); } },
+  'count-part': () => { if (!state.parts.some((p) => !p.archived)) throw new Error('Add a part first, then you can count it.'); countTable(); },
+  'find-part': () => {
+    if (!state.parts.length) throw new Error('Add a part first, then you can find it here.');
+    // The page is redrawn after every button press, so wait for the new search box.
+    setTimeout(() => { const q = $('#q'); q?.scrollIntoView({ block: 'center' }); q?.focus({ preventScroll: true }); });
+  },
   low: () => { ui.low = !ui.low; ui.limit = 150; }, more: () => { ui.limit += 150; }, 'more-history': () => { ui.hlimit += 60; },
-  sample: () => change(() => sampleState()),
   'clear-sample': async () => { if (await ask('Clear the sample parts, and anything you added to them?', 'Clear')) { await change(() => c.emptyState()); location.hash = 'parts'; } },
   wipe: async () => { if (await ask('Delete every part, shelf and history entry on this device? This cannot be undone.', 'Delete everything')) { put(c.emptyState()); location.hash = 'parts'; } },
   export: () => csv(ui.low ? 'reorder-list' : 'parts', c.exportParts(state, shownParts())), 'export-history': exportHistory,
@@ -409,7 +577,7 @@ document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const y = scrollY, inDialog = el.closest('dialog');
   if (shared) el.disabled = true;
-  try { await acts[el.dataset.act](el.dataset, el); if (!inDialog && !dialog.open && !shelfDialog.open) { render(); scrollTo(0, y); } } catch (err) { if (shared && !shared.signedIn()) render(); toast(err.message); }
+  try { await acts[el.dataset.act](el.dataset, el); if (!inDialog && !dialog.open && !shelfDialog.open && !settings.open) { render(); scrollTo(0, y); } } catch (err) { if (shared && !shared.signedIn()) render(); toast(err.message); }
   el.disabled = false;
 });
 view.addEventListener('input', (e) => {
@@ -424,7 +592,7 @@ view.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.target.id !== 'q') return;
   const p = c.findPart(state, e.target.value); if (p) { ui.q = ''; location.hash = 'part/' + p.id; }
 });
-addEventListener('hashchange', () => { render(); scrollTo(0, 0); view.focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); ($('#add-part input') || view).focus({ preventScroll: true }); });
 render();
 if (shared) sync();
 navigator.serviceWorker?.register('sw.js').catch(() => {});
