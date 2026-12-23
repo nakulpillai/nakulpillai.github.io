@@ -1,4 +1,3 @@
-// Leave both empty to keep stock on each device. Fill both in to share it: see README.md.
-// These two values are meant to be public. Never put a secret or service_role key here.
-export const SUPABASE_URL = '';
-export const SUPABASE_KEY = '';
+// Leave empty to keep stock on each device. To share it, paste the web app link of your Google Sheet:
+// see "Connect a Google Sheet" in README.md. The link is safe to publish: it does nothing without an access code.
+export const SHEET_URL = '';

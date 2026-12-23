@@ -6,29 +6,33 @@ Parts, shelf locations and stock for a food service equipment sales and service 
 - `app.js`, `style.css`, `index.html`: the screens. No build step and no dependencies.
 - `sample.mjs`: made-up parts for trying the app.
 
-- `shared.mjs`, `shared/setup.sql`, `config.js`: shared stock, described below.
+- `shared.mjs`, `sheet/Code.gs`, `config.js`: shared stock, described below.
 
 Until shared stock is set up, data is kept in the browser's `localStorage`, so each device has its own copy. The first visit starts with made-up test parts from `sample.mjs`.
 
-## Set up shared stock
+## Connect a Google Sheet
 
-It uses a [Supabase](https://supabase.com) project of your own for the database and sign-in.
+1. Make a new, blank Google Sheet and name it.
+2. In that sheet, open Extensions > Apps Script. Delete what is there, paste all of `sheet/Code.gs`, and save.
+3. Choose `setup` in the bar at the top and press Run. Google asks for permission. As it is your own script, Google may say it is not verified: choose Advanced to continue.
+4. Press Deploy > New deployment, and choose the type Web app. Set "Execute as" to **Me** and "Who has access" to **Anyone**. Deploy, and copy the web app link that ends in `/exec`.
+5. Put that link in `config.js` and publish.
+6. Reload the sheet. Use PartShelf > Add a person to make an access code for yourself and each member of staff.
 
-1. Create a Supabase project. Choose a region near you.
-2. Open SQL Editor, paste all of `shared/setup.sql`, put your email and name in the two marked places near the top, and run it. Do not commit your copy.
-3. Open Authentication and turn off new user sign-ups. Leave email confirmation on.
-4. In Authentication > Users, add a user with the same email and a password, marked as confirmed.
-5. Copy the project URL and the publishable (or `anon`) key into `config.js`. Both are safe to publish. Never use a `secret` or `service_role` key.
-6. Publish, open PartShelf and sign in. If this device already has stock, the Parts page offers to share it.
+"Anyone" lets staff devices reach the script. Without an access code from the People tab, the script answers nothing.
 
-To add someone: Data > People > Add a person, then create their user in Supabase as in step 4. Both are needed. Removing them under People ends their access.
+- Anyone who can open the sheet can see the access codes, so share the sheet itself only with people you trust to manage it. Staff do not need it.
+- To end someone's access, delete their row on the People tab.
+- After changing `Code.gs`, use Deploy > Manage deployments > Edit > New version. The link stays the same.
 
 ## How sharing works
 
-- Each save says which revision it was based on. If someone saved first, the device gets the newer stock, checks the change again and retries.
-- The database refuses any change that would take a shelf below zero, and sets the name and time on each entry itself.
-- Tables cannot be read or written directly. Only people on the list can call the functions.
-- Devices check for changes every 15 seconds. Without a connection the last known stock can be read, but not changed.
+- The app is where stock is changed. The Stock, Parts, Shelves and History tabs are written by the script for reading, and edits to them are overwritten or ignored. For bulk edits, use Import CSV in the app.
+- The hidden `_data` tab is the real record. Do not edit or delete it.
+- Each save says which revision it was based on, and saves take turns. If someone saved first, the device gets the newer stock, checks the change again and retries.
+- The script refuses any change that would take a shelf below zero, and sets the name and time on each entry itself.
+- Devices check for changes every 30 seconds. Without a connection the last known stock can be read, but not changed.
+- Every save reads the whole record, so saving slows down as history grows.
 
 ## Develop
 

@@ -1,6 +1,6 @@
 import * as c from './core.mjs';
 import { sampleState } from './sample.mjs';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { SHEET_URL } from './config.js';
 import { createShared } from './shared.mjs';
 
 const KEY = 'partshelf:v1', WHO = 'partshelf:by';
@@ -12,7 +12,7 @@ const view = $('#view'), dialog = $('#form-dialog'), shelfDialog = $('#shelf-dia
 
 // ---- Saving ----
 // With config.js filled in, stock is shared and people sign in. Otherwise it stays in this browser.
-const shared = SUPABASE_URL && SUPABASE_KEY ? createShared({ url: SUPABASE_URL, key: SUPABASE_KEY }) : null;
+const shared = SHEET_URL ? createShared({ url: SHEET_URL }) : null;
 let state = c.emptyState(), broken = false;
 function load() {
   const raw = localStorage.getItem(KEY);
@@ -70,41 +70,23 @@ function render() {
   $('#category-options').innerHTML = opts(live.map((p) => p.category));
   if (name === 'parts' && !broken) drawParts();
   if (name === 'history' && !broken) drawHistory();
-  if (name === 'data' && shared?.person?.role === 'admin') drawPeople();
 }
 
 function signInPage() {
   document.body.classList.add('signed-out');
   view.innerHTML = `<form id="sign-in" class="empty" novalidate><h1>Sign in to see the stock</h1>
-    <label>Email<input name="email" type="email" autocomplete="username"></label><label>Password<input name="password" type="password" autocomplete="current-password"></label>
-    <p class="error" role="alert"></p><div><button class="btn main">Sign in</button></div><p class="small">No account, or forgot your password? Ask your PartShelf admin.</p></form>`;
+    <label>Access code<input name="code" type="password" autocomplete="current-password"></label>
+    <p class="error" role="alert"></p><div><button class="btn main">Sign in</button></div><p class="small">No code, or lost it? Ask whoever looks after the PartShelf Google Sheet.</p></form>`;
   $('#sign-in').addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target, d = new FormData(f), b = $('button', f); b.disabled = true; $('.error', f).textContent = '';
-    try { await shared.signIn(d.get('email'), d.get('password')); state = shared.state; render(); } catch (err) { $('.error', f).textContent = err.message; b.disabled = false; }
+    try { await shared.signIn(d.get('code')); state = shared.state; render(); } catch (err) { $('.error', f).textContent = err.message; b.disabled = false; }
   });
 }
 
 /** Stock entered on this device before sharing was turned on. */
 function localStock() { try { const s = load(); return s.sample || !s.parts.length ? null : s; } catch { return null; } }
 const copyButton = () => { const s = shared && !shared.rev && shared.synced && localStock(); return s ? `<button class="btn main" data-act="copy-local">Share the ${num(s.parts.length)} parts on this device</button>` : ''; };
-
-let people = [];
-async function drawPeople(list) {
-  try { people = list || await shared.people(); } catch (e) { if ($('#people')) $('#people').textContent = e.message; return; }
-  const box = $('#people'); if (!box) return;
-  box.innerHTML = people.map((p) => `<div class="line"><div><strong>${esc(p.name)}</strong>${p.role === 'admin' ? ' · Admin' : ''}<br><span class="soft small">${esc(p.email)}${p.login ? '' : ' · no sign-in created yet'}</span></div>
-    ${p.email === shared.person.email ? '<span class="soft small">You</span>' : `<span class="btns"><button class="btn plain" data-act="person-form" data-email="${esc(p.email)}">Edit</button><button class="btn plain danger" data-act="remove-person" data-email="${esc(p.email)}">Remove</button></span>`}</div>`).join('');
-}
-function personForm(email) {
-  const p = people.find((x) => x.email === email) || { role: 'staff' };
-  openForm(shelfDialog, `<h2 id="shelf-title">${email ? 'Edit person' : 'Add a person'}</h2>${field('name', 'Name', p.name)}${field('email', 'Email', p.email, `type="email" ${email ? 'readonly' : ''}`)}
-    <label>Role<select name="role"><option value="staff">Staff: everything to do with stock</option><option value="admin" ${p.role === 'admin' ? 'selected' : ''}>Admin: also adds and removes people</option></select></label>
-    ${email ? '' : '<p class="small">Then create their sign-in in Supabase: Authentication, Users, Add user, with this same email.</p>'}${end(email ? 'Save' : 'Add person')}`, async (d) => { await shared.savePerson(d); toast('Saved'); });
-}
-function passwordForm() {
-  openForm(shelfDialog, `<h2 id="shelf-title">Change password</h2>${field('password', 'New password', '', 'type="password"').replace('autocomplete="off"', 'autocomplete="new-password"')}${end('Change password')}`, async (d) => { await shared.setPassword(d.password); toast('Password changed'); });
-}
 
 // ---- Keeping up with other people ----
 let behind = false;
@@ -125,7 +107,7 @@ async function sync() {
   if (fresh || was !== shared.online) catchUp();
 }
 if (shared) {
-  setInterval(() => { if (!document.hidden) sync(); }, 15000);
+  setInterval(() => { if (!document.hidden) sync(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
   addEventListener('online', sync);
 }
@@ -243,10 +225,10 @@ function drawHistory() {
 
 function dataPage() {
   if (shared) return `<h1>Data</h1><div class="cards">
-    <section><h2>Your account</h2><p>Signed in as ${esc(shared.person?.name)}. Your name goes on every change you make.</p><div class="btns"><button class="btn" data-act="password">Change password</button><button class="btn" data-act="sign-out">Sign out</button></div></section>
+    <section><h2>Your account</h2><p>Signed in as ${esc(shared.person?.name)}. Your name goes on every change you make.</p><div class="btns"><button class="btn" data-act="sign-out">Sign out</button></div></section>
     <section><h2>Spreadsheet</h2><p>Import a CSV file with one row per part per shelf. Known part numbers are updated, and quantities replace what is on that shelf, for everyone.</p><div class="btns"><button class="btn main" data-act="import">Import CSV</button><button class="btn" data-act="template">Download a blank template</button></div></section>
     <section><h2>Backup</h2><p>Save a copy of the shared stock and its history. A backup can be restored only while the shared stock is still empty.</p><div class="btns"><button class="btn" data-act="backup">Download backup</button>${shared.rev || !shared.synced ? '' : '<button class="btn" data-act="restore">Restore a backup</button>'}${copyButton()}</div></section>
-    ${shared.person?.role === 'admin' ? '<section><h2>People</h2><div id="people" class="soft">Loading…</div><div><button class="btn main" data-act="person-form">Add a person</button></div></section>' : ''}</div>`;
+    <section><h2>Google Sheet</h2><p>Stock is kept in your Google Sheet, where you can read it, filter it and make charts. Make changes here, not on the sheet: edits to its tabs are overwritten.</p><p>To add or remove people, use the PartShelf menu and the People tab on the sheet.</p></section></div>`;
   return `<h1>Data</h1><div class="cards">
     <section><h2>Backup</h2><p>Everything is saved in this browser, on this device only. Clearing browser data deletes it, so keep a backup somewhere else.</p><div class="btns"><button class="btn main" data-act="backup">Download backup</button><button class="btn" data-act="restore">Restore a backup</button></div></section>
     <section><h2>Spreadsheet</h2><p>Import a CSV file with one row per part per shelf. Known part numbers are updated, and quantities replace what is on that shelf.</p><div class="btns"><button class="btn main" data-act="import">Import CSV</button><button class="btn" data-act="template">Download a blank template</button></div></section>
@@ -404,8 +386,7 @@ function exportHistory() {
 /** Start the shared stock from a full copy, with its history. Only works while it is empty. */
 const upload = (from) => change((s) => { if (s.parts.length || s.locations.length || s.txns.length) throw new Error('The shared stock is no longer empty, so nothing was copied.'); return { ...from, sample: false }; });
 const acts = {
-  sync: () => sync(), 'sign-out': () => { shared.signOut(); state = shared.state; }, password: passwordForm, 'person-form': (d) => personForm(d.email),
-  'remove-person': async (d) => { if (await ask(`Remove ${d.email}? They lose access straight away. Their past changes stay in the history.`, 'Remove')) people = await shared.removePerson(d.email); },
+  sync: () => sync(), 'sign-out': () => { shared.signOut(); state = shared.state; },
   'copy-local': async () => { await upload(localStock()); toast('Now shared with everyone who signs in'); },
   close: (d, el) => el.closest('dialog').close(),
   txn: (d) => txnForm(d.type, [{ part: d.part, loc: d.loc }]),

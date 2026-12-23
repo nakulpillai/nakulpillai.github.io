@@ -5,7 +5,7 @@
   "icon": "icons/icon-512.png",
   "updated": "2026-12-23",
   "changelog": [
-    { "version": "1.1.0", "date": "2026-12-23", "notes": "Opens with test parts, so it can be tried straight away. Shared stock is ready but not switched on: once connected to a database, everyone signs in and sees the same parts, shelves and history, with a name on every change. Admins choose who has access." },
+    { "version": "1.1.0", "date": "2026-12-23", "notes": "Opens with test parts, so it can be tried straight away. Can be connected to a Google Sheet, so everyone sees the same parts, shelves and history, with a name on every change." },
     { "version": "1.0.0", "date": "2026-12-23", "notes": "First release. Track parts, shelves and van bins. Receive stock, sell it, use it on service jobs, move it and count it. Reorder list, full history with undo, spreadsheet import and export, and backups. Data stays on this device." }
   ]
 }
