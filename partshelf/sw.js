@@ -1,7 +1,7 @@
 // Always tries the network first, so updates show up. Uses the copy only when offline.
 const CACHE = 'partshelf';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'style.css', 'app.js', 'core.mjs', 'sample.mjs', 'manifest.json'])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'style.css', 'app.js', 'core.mjs', 'sample.mjs', 'shared.mjs', 'config.js', 'manifest.json'])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

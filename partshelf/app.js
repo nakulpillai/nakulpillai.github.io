@@ -1,5 +1,7 @@
 import * as c from './core.mjs';
 import { sampleState } from './sample.mjs';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { createShared } from './shared.mjs';
 
 const KEY = 'partshelf:v1', WHO = 'partshelf:by';
 const $ = (s, el = document) => el.querySelector(s);
@@ -9,16 +11,19 @@ const money = (n) => '$' + Number(n).toLocaleString(undefined, { minimumFraction
 const view = $('#view'), dialog = $('#form-dialog'), shelfDialog = $('#shelf-dialog');
 
 // ---- Saving ----
+// With config.js filled in, stock is shared and people sign in. Otherwise it stays in this browser.
+const shared = SUPABASE_URL && SUPABASE_KEY ? createShared({ url: SUPABASE_URL, key: SUPABASE_KEY }) : null;
 let state = c.emptyState(), broken = false;
 function load() {
   const raw = localStorage.getItem(KEY);
   if (!raw) return c.emptyState();
   return JSON.parse(raw);
 }
-try { state = load(); } catch { broken = true; }
+if (shared) state = shared.state; else try { state = load(); } catch { broken = true; }
 
 /** Start from the latest saved copy, so two open tabs cannot overwrite each other. */
-function change(fn) {
+async function change(fn) {
+  if (shared) { try { await shared.change(fn); } finally { state = shared.state; } return; }
   if (broken) throw new Error('Saved data could not be read. Restore a backup first.');
   const next = fn(load());
   put(next);
@@ -28,7 +33,10 @@ function put(next) {
   state = next;
   navigator.storage?.persist?.();
 }
-addEventListener('storage', (e) => { if (e.key === KEY || e.key === null) { try { state = load(); broken = false; } catch { broken = true; } render(); } });
+addEventListener('storage', (e) => {
+  if (shared) { if (e.key === 'partshelf:session' && !e.newValue !== !e.oldValue) location.reload(); return; }
+  if (e.key === KEY || e.key === null) { try { state = load(); broken = false; } catch { broken = true; } render(); }
+});
 
 let toastTimer;
 function toast(msg) { $('#toast').textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').textContent = ''; }, 4000); }
@@ -44,8 +52,10 @@ function render() {
   const [page, id] = location.hash.slice(1).split('/');
   const pages = { parts: partsPage, part: partPage, shelves: shelvesPage, shelf: shelfPage, history: historyPage, data: dataPage };
   const name = pages[page] ? page : 'parts';
+  if (shared && !shared.signedIn()) { signInPage(); return; }
+  document.body.classList.remove('signed-out');
   if (broken) view.innerHTML = `<div class="empty"><h1>Saved data could not be read</h1><p>Nothing has been deleted. Restore your latest backup to carry on.</p><div class="btns"><button class="btn main" data-act="restore">Restore a backup</button></div></div>`;
-  else view.innerHTML = (state.sample ? `<div class="notice"><span>You are looking at sample parts.</span><button class="btn plain" data-act="clear-sample">Clear and start with my own</button></div>` : '') + pages[name](id);
+  else view.innerHTML = (shared && !shared.online ? `<div class="notice" role="status"><span>No connection. ${shared.synced ? `Showing stock from ${esc(new Date(shared.synced).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}. Changes cannot be saved.` : 'Stock has not loaded yet.'}</span><button class="btn plain" data-act="sync">Try again</button></div>` : '') + (state.sample ? `<div class="notice"><span>You are looking at sample parts.</span><button class="btn plain" data-act="clear-sample">Clear and start with my own</button></div>` : '') + pages[name](id);
   const tab = { part: 'parts', shelf: 'shelves' }[name] || name;
   for (const a of document.querySelectorAll('nav a')) a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   // A part page has its own stock buttons, already filled in with that part.
@@ -56,11 +66,73 @@ function render() {
   $('#category-options').innerHTML = opts(live.map((p) => p.category));
   if (name === 'parts' && !broken) drawParts();
   if (name === 'history' && !broken) drawHistory();
+  if (name === 'data' && shared?.person?.role === 'admin') drawPeople();
 }
+
+function signInPage() {
+  document.body.classList.add('signed-out');
+  view.innerHTML = `<form id="sign-in" class="empty" novalidate><h1>Sign in to see the stock</h1>
+    <label>Email<input name="email" type="email" autocomplete="username"></label><label>Password<input name="password" type="password" autocomplete="current-password"></label>
+    <p class="error" role="alert"></p><div><button class="btn main">Sign in</button></div><p class="small">No account, or forgot your password? Ask your PartShelf admin.</p></form>`;
+  $('#sign-in').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target, d = new FormData(f), b = $('button', f); b.disabled = true; $('.error', f).textContent = '';
+    try { await shared.signIn(d.get('email'), d.get('password')); state = shared.state; render(); } catch (err) { $('.error', f).textContent = err.message; b.disabled = false; }
+  });
+}
+
+/** Stock entered on this device before sharing was turned on. */
+function localStock() { try { const s = load(); return s.sample || !s.parts.length ? null : s; } catch { return null; } }
+const copyButton = () => { const s = shared && !shared.rev && shared.synced && localStock(); return s ? `<button class="btn main" data-act="copy-local">Share the ${num(s.parts.length)} parts on this device</button>` : ''; };
+
+let people = [];
+async function drawPeople(list) {
+  try { people = list || await shared.people(); } catch (e) { if ($('#people')) $('#people').textContent = e.message; return; }
+  const box = $('#people'); if (!box) return;
+  box.innerHTML = people.map((p) => `<div class="line"><div><strong>${esc(p.name)}</strong>${p.role === 'admin' ? ' · Admin' : ''}<br><span class="soft small">${esc(p.email)}${p.login ? '' : ' · no sign-in created yet'}</span></div>
+    ${p.email === shared.person.email ? '<span class="soft small">You</span>' : `<span class="btns"><button class="btn plain" data-act="person-form" data-email="${esc(p.email)}">Edit</button><button class="btn plain danger" data-act="remove-person" data-email="${esc(p.email)}">Remove</button></span>`}</div>`).join('');
+}
+function personForm(email) {
+  const p = people.find((x) => x.email === email) || { role: 'staff' };
+  openForm(shelfDialog, `<h2 id="shelf-title">${email ? 'Edit person' : 'Add a person'}</h2>${field('name', 'Name', p.name)}${field('email', 'Email', p.email, `type="email" ${email ? 'readonly' : ''}`)}
+    <label>Role<select name="role"><option value="staff">Staff: everything to do with stock</option><option value="admin" ${p.role === 'admin' ? 'selected' : ''}>Admin: also adds and removes people</option></select></label>
+    ${email ? '' : '<p class="small">Then create their sign-in in Supabase: Authentication, Users, Add user, with this same email.</p>'}${end(email ? 'Save' : 'Add person')}`, async (d) => { await shared.savePerson(d); toast('Saved'); });
+}
+function passwordForm() {
+  openForm(shelfDialog, `<h2 id="shelf-title">Change password</h2>${field('password', 'New password', '', 'type="password"').replace('autocomplete="off"', 'autocomplete="new-password"')}${end('Change password')}`, async (d) => { await shared.setPassword(d.password); toast('Password changed'); });
+}
+
+// ---- Keeping up with other people ----
+let behind = false;
+/** Show new stock without disturbing an open form or a search being typed. */
+function catchUp() {
+  if (dialog.open || shelfDialog.open || document.activeElement?.closest('#sign-in')) { behind = true; return; }
+  behind = false;
+  const typing = view.contains(document.activeElement) && document.activeElement.matches('input, select');
+  if (typing) { drawParts(); if ($('#events')) drawHistory(); return; }
+  const y = scrollY; render(); scrollTo(0, y);
+}
+async function sync() {
+  if (!shared?.signedIn()) return;
+  const was = shared.online;
+  let fresh = false;
+  try { fresh = await shared.pull(); } catch (e) { if (!shared.signedIn()) { dialog.close(); shelfDialog.close(); render(); $('#sign-in .error').textContent = e.message; return; } }
+  state = shared.state;
+  if (fresh || was !== shared.online) catchUp();
+}
+if (shared) {
+  setInterval(() => { if (!document.hidden) sync(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+  addEventListener('online', sync);
+}
+for (const d of [dialog, shelfDialog]) d.addEventListener('close', () => { if (behind) catchUp(); });
 
 const status = (p, q) => ({ out: '<span class="low out">Out of stock</span>', low: '<span class="low">Low</span>', ok: `<span class="soft">${esc(p.unit)}</span>` })[c.level(p, q)];
 
 function partsPage() {
+  if (shared && !state.parts.length) return !shared.synced ? '<p class="none">Loading the shared stock…</p>' : `<div class="empty"><h1>What's on your shelves?</h1>
+    <p>Nothing has been added to the shared stock yet. Everyone who signs in will see what you add here.</p>
+    <div class="btns">${copyButton()}<button class="btn" data-act="part-form">Add a part</button><button class="btn" data-act="import">Import a spreadsheet</button></div></div>`;
   if (!state.parts.length) return `<div class="empty"><h1>What's on your shelves?</h1>
     <p>Add parts one at a time, or bring in a spreadsheet with part numbers, shelves and quantities. To look around first, load the sample parts.</p>
     <div class="btns"><button class="btn main" data-act="part-form">Add a part</button><button class="btn" data-act="import">Import a spreadsheet</button><button class="btn" data-act="sample">Load sample parts</button></div>
@@ -166,6 +238,11 @@ function drawHistory() {
 }
 
 function dataPage() {
+  if (shared) return `<h1>Data</h1><div class="cards">
+    <section><h2>Your account</h2><p>Signed in as ${esc(shared.person?.name)}. Your name goes on every change you make.</p><div class="btns"><button class="btn" data-act="password">Change password</button><button class="btn" data-act="sign-out">Sign out</button></div></section>
+    <section><h2>Spreadsheet</h2><p>Import a CSV file with one row per part per shelf. Known part numbers are updated, and quantities replace what is on that shelf, for everyone.</p><div class="btns"><button class="btn main" data-act="import">Import CSV</button><button class="btn" data-act="template">Download a blank template</button></div></section>
+    <section><h2>Backup</h2><p>Save a copy of the shared stock and its history. A backup can be restored only while the shared stock is still empty.</p><div class="btns"><button class="btn" data-act="backup">Download backup</button>${shared.rev || !shared.synced ? '' : '<button class="btn" data-act="restore">Restore a backup</button>'}${copyButton()}</div></section>
+    ${shared.person?.role === 'admin' ? '<section><h2>People</h2><div id="people" class="soft">Loading…</div><div><button class="btn main" data-act="person-form">Add a person</button></div></section>' : ''}</div>`;
   return `<h1>Data</h1><div class="cards">
     <section><h2>Backup</h2><p>Everything is saved in this browser, on this device only. Clearing browser data deletes it, so keep a backup somewhere else.</p><div class="btns"><button class="btn main" data-act="backup">Download backup</button><button class="btn" data-act="restore">Restore a backup</button></div></section>
     <section><h2>Spreadsheet</h2><p>Import a CSV file with one row per part per shelf. Known part numbers are updated, and quantities replace what is on that shelf.</p><div class="btns"><button class="btn main" data-act="import">Import CSV</button><button class="btn" data-act="template">Download a blank template</button></div></section>
@@ -176,9 +253,14 @@ function dataPage() {
 function openForm(box, html, submit) {
   box.innerHTML = `<form novalidate>${html}</form>`;
   const form = $('form', box);
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    try { submit(Object.fromEntries(new FormData(form)), form); box.close(); render(); } catch (err) { $('.error', form).textContent = err.message; }
+    const b = $('.end .main', form); if (b.disabled) return;
+    b.disabled = true;
+    try { await submit(Object.fromEntries(new FormData(form)), form); if ($('form', box) === form) { behind = false; box.close(); } render(); } catch (err) {
+      if (shared && !shared.signedIn()) { dialog.close(); shelfDialog.close(); render(); toast(err.message); } else $('.error', form).textContent = err.message;
+    }
+    b.disabled = false;
   });
   form.addEventListener('input', () => { $('.error', form).textContent = ''; });
   box.showModal();
@@ -197,9 +279,9 @@ function partForm(id) {
     ${field('supplier', 'Supplier', p.supplier)}${field('barcode', 'Barcode', p.barcode)}
     ${field('cost', 'Cost', n(p.cost), decimal)}${field('price', 'Price', n(p.price), decimal)}
     ${field('min', 'Reorder point', n(p.min), decimal)}${field('target', 'Order up to', n(p.target), decimal)}
-    ${field('unit', 'Counted in (each, foot, pack)', p.unit || 'each')}</div>${end(id ? 'Save' : 'Add part')}`, (d) => {
+    ${field('unit', 'Counted in (each, foot, pack)', p.unit || 'each')}</div>${end(id ? 'Save' : 'Add part')}`, async (d) => {
     const nid = id || c.newId();
-    change((s) => c.savePart(s, { ...d, id: nid }));
+    await change((s) => c.savePart(s, { ...d, id: nid }));
     toast(id ? 'Part saved' : 'Part added'); location.hash = 'part/' + nid;
   });
 }
@@ -207,9 +289,9 @@ function partForm(id) {
 function shelfForm(id, done) {
   const l = loc(id) || {}, last = state.locations.at(-1);
   openForm(shelfDialog, `<h2 id="shelf-title">${id ? 'Edit shelf' : 'New shelf'}</h2>
-    ${field('site', 'Warehouse, room or van', l.site || last?.site || 'Main warehouse', 'list="site-options"')}${field('code', 'Shelf or bin code, such as A-03', l.code, 'autofocus')}${field('note', 'What goes here (optional)', l.note)}${end(id ? 'Save' : 'Add shelf')}`, (d) => {
+    ${field('site', 'Warehouse, room or van', l.site || last?.site || 'Main warehouse', 'list="site-options"')}${field('code', 'Shelf or bin code, such as A-03', l.code, 'autofocus')}${field('note', 'What goes here (optional)', l.note)}${end(id ? 'Save' : 'Add shelf')}`, async (d) => {
     const nid = id || c.newId();
-    change((s) => c.saveLocation(s, { ...d, id: nid }));
+    await change((s) => c.saveLocation(s, { ...d, id: nid }));
     toast(id ? 'Shelf saved' : 'Shelf added'); done?.(nid);
   });
 }
@@ -228,11 +310,11 @@ function txnForm(type, preset = [{}]) {
     ${many ? `<fieldset class="types" aria-label="Reason">${Object.entries(g.types).map(([k, t]) => `<label><input type="radio" name="type" value="${k}" ${k === type ? 'checked' : ''}>${t}</label>`).join('')}</fieldset>` : ''}
     <div id="lines"></div><div><button type="button" class="btn" id="add-line">Add another part</button></div>
     <div class="grid"><label id="ref-label"><span></span><input name="ref" autocomplete="off"></label><label id="party-label"><span></span><input name="party" autocomplete="off"></label>
-    ${field('note', 'Note (optional)')}${field('by', 'Your name (optional)', localStorage.getItem(WHO) || '')}</div>${end(g.save)}`, (d) => {
+    ${field('note', 'Note (optional)', '', '', shared ? 'wide' : '')}${shared ? '' : field('by', 'Your name (optional)', localStorage.getItem(WHO) || '')}</div>${end(g.save)}`, async (d) => {
     const lines = [...box.children].map((el) => ({ part: c.findPart(state, $('.p', el).value)?.id, loc: $('.l', el).value, to: $('.t', el)?.value, qty: $('.n', el).value, price: $('.m', el)?.value }));
     const now = kind(), hasRef = REF[now];
-    change((s) => c.record(s, { ...d, type: now, ref: hasRef && d.ref, party: hasRef && d.party, lines }));
-    try { localStorage.setItem(WHO, d.by.trim()); } catch { /* only a convenience */ }
+    await change((s) => c.record(s, { ...d, type: now, ref: hasRef && d.ref, party: hasRef && d.party, lines }));
+    try { if (!shared) localStorage.setItem(WHO, d.by.trim()); } catch { /* only a convenience */ }
     toast({ in: 'Stock added', out: 'Stock removed', move: 'Stock moved', count: 'Count saved' }[dir]);
   });
   const box = $('#lines', form), kind = () => (many ? new FormData(form).get('type') : type);
@@ -296,7 +378,7 @@ const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth(
 const csv = (name, rows) => download(`${name}-${today()}.csv`, typeof rows === 'string' ? rows : c.toCsv(rows), 'text/csv');
 function pickFile(accept, use) {
   const f = $('#file'); f.accept = accept; f.value = '';
-  f.onchange = async () => { try { use(await f.files[0].text()); render(); } catch (e) { alert(e.message); } };
+  f.onchange = async () => { try { await use(await f.files[0].text()); render(); } catch (e) { alert(e.message); } };
   f.click();
 }
 function exportHistory() {
@@ -306,28 +388,35 @@ function exportHistory() {
 }
 
 // ---- Buttons ----
+/** Start the shared stock from a full copy, with its history. Only works while it is empty. */
+const upload = (from) => change((s) => { if (s.parts.length || s.locations.length || s.txns.length) throw new Error('The shared stock is no longer empty, so nothing was copied.'); return { ...from, sample: false }; });
 const acts = {
+  sync: () => sync(), 'sign-out': () => { shared.signOut(); state = shared.state; }, password: passwordForm, 'person-form': (d) => personForm(d.email),
+  'remove-person': async (d) => { if (confirm(`Remove ${d.email}? They lose access straight away. Their past changes stay in the history.`)) people = await shared.removePerson(d.email); },
+  'copy-local': async () => { await upload(localStock()); toast('Now shared with everyone who signs in'); },
   close: (d, el) => el.closest('dialog').close(),
   txn: (d) => txnForm(d.type, [{ part: d.part, loc: d.loc }]),
   'count-shelf': (d) => txnForm('count', [...c.stockOf(state)].filter(([, m]) => m.has(d.id)).map(([p]) => ({ part: p, loc: d.id }))),
   'part-form': (d) => partForm(d.id), 'shelf-form': (d) => shelfForm(d.id),
-  'archive-part': (d) => { change((s) => c.archivePart(s, d.id)); toast('Part archived'); }, 'unarchive-part': (d) => change((s) => c.archivePart(s, d.id, false)),
-  'archive-shelf': (d) => { change((s) => c.archiveLocation(s, d.id)); toast('Shelf archived'); location.hash = 'shelves'; }, 'unarchive-shelf': (d) => change((s) => c.archiveLocation(s, d.id, false)),
-  undo: (d) => { if (confirm('Undo this change? The stock goes back, and both entries stay in the history.')) { change((s) => c.undo(s, d.id, { by: localStorage.getItem(WHO) })); toast('Undone'); } },
+  'archive-part': async (d) => { await change((s) => c.archivePart(s, d.id)); toast('Part archived'); }, 'unarchive-part': (d) => change((s) => c.archivePart(s, d.id, false)),
+  'archive-shelf': async (d) => { await change((s) => c.archiveLocation(s, d.id)); toast('Shelf archived'); location.hash = 'shelves'; }, 'unarchive-shelf': (d) => change((s) => c.archiveLocation(s, d.id, false)),
+  undo: async (d) => { if (confirm('Undo this change? The stock goes back, and both entries stay in the history.')) { await change((s) => c.undo(s, d.id, { by: localStorage.getItem(WHO) })); toast('Undone'); } },
   low: () => { ui.low = !ui.low; ui.limit = 150; }, more: () => { ui.limit += 150; }, 'more-history': () => { ui.hlimit += 60; },
   sample: () => change(() => sampleState()),
-  'clear-sample': () => { if (confirm('Clear the sample parts, and anything you added to them?')) { change(() => c.emptyState()); location.hash = 'parts'; } },
+  'clear-sample': async () => { if (confirm('Clear the sample parts, and anything you added to them?')) { await change(() => c.emptyState()); location.hash = 'parts'; } },
   wipe: () => { if (confirm('Delete every part, shelf and history entry on this device? This cannot be undone.')) { put(c.emptyState()); location.hash = 'parts'; } },
   export: () => csv(ui.low ? 'reorder-list' : 'parts', c.exportParts(state, shownParts())), 'export-history': exportHistory,
   template: () => csv('parts-template', [Object.values(c.COLUMNS).map((n) => n[0])]),
   backup: () => download(`partshelf-backup-${today()}.json`, JSON.stringify(state), 'application/json'),
-  import: () => pickFile('.csv,text/csv', (t) => { let r; change((s) => (r = c.importCsv(s, t, { by: localStorage.getItem(WHO) })).state); toast(`${r.added} parts added, ${r.updated} updated`); location.hash = 'parts'; }),
-  restore: () => pickFile('.json,application/json', (t) => { const next = c.readBackup(t); if (confirm(`Replace everything on this device with this backup? It has ${next.parts.length} parts and ${next.txns.length} history entries.`)) { put(next); broken = false; toast('Backup restored'); } }),
+  import: () => pickFile('.csv,text/csv', async (t) => { let r; await change((s) => (r = c.importCsv(s, t, { by: localStorage.getItem(WHO) })).state); toast(`${r.added} parts added, ${r.updated} updated`); location.hash = 'parts'; }),
+  restore: () => pickFile('.json,application/json', async (t) => { const next = c.readBackup(t); if (shared) { await upload(next); toast('Backup restored'); return; } if (confirm(`Replace everything on this device with this backup? It has ${next.parts.length} parts and ${next.txns.length} history entries.`)) { put(next); broken = false; toast('Backup restored'); } }),
 };
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const y = scrollY, inDialog = el.closest('dialog');
-  try { acts[el.dataset.act](el.dataset, el); if (!inDialog && !dialog.open && !shelfDialog.open) { render(); scrollTo(0, y); } } catch (err) { toast(err.message); }
+  if (shared) el.disabled = true;
+  try { await acts[el.dataset.act](el.dataset, el); if (!inDialog && !dialog.open && !shelfDialog.open) { render(); scrollTo(0, y); } } catch (err) { if (shared && !shared.signedIn()) render(); toast(err.message); }
+  el.disabled = false;
 });
 view.addEventListener('input', (e) => {
   const { id, value } = e.target;
@@ -343,4 +432,5 @@ view.addEventListener('keydown', (e) => {
 });
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); view.focus({ preventScroll: true }); });
 render();
+if (shared) sync();
 navigator.serviceWorker?.register('sw.js').catch(() => {});
