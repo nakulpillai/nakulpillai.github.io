@@ -67,6 +67,8 @@ export function savePart(state, input) {
     min: amount(input.min, 'Reorder point'), target: amount(input.target, 'Order up to'), archived: !!input.archived,
     // The shelf a part was given while it had no stock.
     ...(input.home && { home: text(input.home) }),
+    // The warehouse chosen when the part was added, shown until it is on a shelf.
+    ...(input.site && { site: text(input.site) }),
   };
   if (!p.sku) throw new Error('Enter a part number.');
   if (!p.name) throw new Error('Enter a part name.');

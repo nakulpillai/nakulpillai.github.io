@@ -156,7 +156,7 @@ function partPage(id) {
   const q = at.reduce((a, l) => a + l.n, 0), order = c.orderQty(p, q);
   // Same fields, names and order as the Add a part form.
   const show = (label, value, cls = '') => `<div class="${cls}"><dt>${label}</dt><dd>${value === '' || value == null ? '<span class="soft">Not entered</span>' : esc(value)}</dd></div>`;
-  const places = at.length ? at : [{ ...loc(p.home), n: 0 }];
+  const places = at.length ? at : [{ site: p.site, ...loc(p.home), n: 0 }];
   // Shelf A, row 01 is saved as A-01.
   const place = (l) => {
     const code = l.code || '', cut = code.lastIndexOf('-'), split = cut > 0 && cut < code.length - 1;
@@ -255,10 +255,10 @@ const decimal = 'inputmode="decimal"';
 function partForm(id) {
   const p = part(id) || {}, n = (v) => v || '';
   const lastSite = state.locations.at(-1)?.site || 'Main warehouse';
-  const sites = [...new Set([lastSite, ...state.locations.map((l) => l.site)])].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const sites = [...new Set([lastSite, ...state.locations.map((l) => l.site), ...state.parts.map((x) => x.site).filter(Boolean)])].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   // A new part is filled in on its own page. Editing opens over the part.
   const form = openForm(id ? dialog : $('#add-part'), `${id ? '<h2 id="form-title">Edit part</h2><div class="grid">' : `<div class="form-top"><h1>Add a part</h1><button type="button" class="btn plain x" data-act="close" aria-label="Close without saving"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-    <div class="grid">${field('name', 'Name', '', '', 'wide')}${field('sku', 'Number', '', '', 'wide')}${field('shelf', 'Shelf number')}${field('row', 'Row number')}${field('count', 'Count', '', decimal, 'wide')}<label class="wide">Warehouse, room or van<select name="site">${sites.map((s) => `<option value="${esc(s)}" ${s === lastSite ? 'selected' : ''}>${esc(s)}</option>`).join('')}<option value="+">New warehouse, room or van…</option></select></label><label class="wide" id="new-site" hidden>Name of the new warehouse, room or van<input name="newSite" autocomplete="off"></label></div><details class="extra"><summary><span class="show">Show more details</span><span class="hide">Hide details</span></summary><div class="grid">`}
+    <div class="grid">${field('name', 'Name', '', '', 'wide')}${field('sku', 'Number', '', '', 'wide')}${field('shelf', 'Shelf number')}${field('row', 'Row number')}${field('count', 'Count', '', decimal, 'wide')}<label class="wide">Warehouse, room or van<select name="site" required><option value="">Choose a warehouse, room or van</option>${sites.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}<option value="+">New warehouse, room or van…</option></select></label><label class="wide" id="new-site" hidden>Name of the new warehouse, room or van<input name="newSite" autocomplete="off"></label></div><details class="extra"><summary><span class="show">Show more details</span><span class="hide">Hide details</span></summary><div class="grid">`}
     ${id ? field('sku', 'Part number', p.sku) + field('name', 'Name', p.name) : ''}
     ${field('fits', 'Fits which equipment or models', p.fits, '', 'wide')}
     ${field('brand', 'Brand', p.brand)}${field('category', 'Category', p.category, 'list="category-options"')}
@@ -269,19 +269,20 @@ function partForm(id) {
     const nid = id || c.newId();
     const lid = c.newId();
     await change((s) => {
-      let next = c.savePart(s, { ...d, id: nid, home: p.home });
-      if (id) return next;
+      if (id) return c.savePart(s, { ...d, id, home: p.home, site: p.site });
+      const typed = d.newSite.trim();
+      const site = d.site === '+' ? sites.find((x) => x.toLowerCase() === typed.toLowerCase()) || typed : d.site;
+      let next = c.savePart(s, { ...d, id: nid, site });
+      if (!site) throw new Error(d.site === '+' ? 'Enter a name for the new warehouse, room or van.' : 'Choose a warehouse, room or van.');
       const shelf = d.shelf.trim(), row = d.row.trim(), qty = c.amount(d.count, 'Count');
-      if (!shelf && !row && !qty && d.site !== '+') return next;
+      if (!shelf && !row && !qty) return next;
       if (!shelf) throw new Error('Enter a shelf number.');
       // Shelf A, row 01 is the shelf A-01. Use it if it is already there.
-      const typed = d.newSite.trim();
-      if (d.site === '+' && !typed) throw new Error('Enter a name for the new warehouse, room or van.');
-      const site = d.site === '+' ? sites.find((x) => x.toLowerCase() === typed.toLowerCase()) || typed : d.site, code = [shelf, row].filter(Boolean).join('-');
+      const code = [shelf, row].filter(Boolean).join('-');
       const find = (st) => st.locations.find((l) => !l.archived && l.site.toLowerCase() === site.toLowerCase() && l.code.toLowerCase() === code.toLowerCase());
       if (!find(next)) next = c.saveLocation(next, { id: lid, site, code });
       // With none in stock there is nothing to count in, so remember the shelf on the part.
-      if (!qty) return c.savePart(next, { ...d, id: nid, home: find(next).id });
+      if (!qty) return c.savePart(next, { ...d, id: nid, site, home: find(next).id });
       return c.record(next, { type: 'count', lines: [{ part: nid, loc: find(next).id, qty }], note: 'Opening stock', by: localStorage.getItem(WHO) });
     });
     if (!id && pressed?.name === 'again') {
