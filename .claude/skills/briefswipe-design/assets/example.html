@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<title>BriefSwipe components</title>
+<link rel="stylesheet" href="briefswipe.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Components</h1>
+    <button class="pill">Saved <b class="num">3</b></button>
+    <button class="pill" id="open">Open panel</button>
+  </div>
+  <nav class="pills" aria-label="Topics">
+    <button class="pill" aria-pressed="true">All topics</button>
+    <button class="pill" aria-pressed="false">Science</button>
+    <button class="pill" aria-pressed="false">Ideas</button>
+    <button class="pill" aria-pressed="false">Business</button>
+    <button class="pill" aria-pressed="false">Tutorials</button>
+  </nav>
+  <div class="track" style="--value: 40%"></div>
+</header>
+
+<main class="column">
+  <article class="card">
+    <div class="content">
+      <div class="meta">
+        <span class="badge" aria-hidden="true">SH</span>
+        <span><strong>Source name</strong>Mon, Dec 21 · Ideas</span>
+        <span>Read</span>
+      </div>
+      <p class="type amber">Main idea</p>
+      <h2>A headline that says the point in plain words</h2>
+      <p class="lead">One or two short sentences that explain it. Each one is easy to read.</p>
+      <ul class="points">
+        <li>A key fact or number.</li>
+        <li>Another short fact, with <a href="#">a link</a>.</li>
+      </ul>
+      <div class="inset">Text to copy sits in a darker box inside the card.</div>
+    </div>
+    <div class="actions">
+      <button aria-pressed="true">★ Saved</button>
+      <button id="copy">Copy text</button>
+    </div>
+  </article>
+
+  <section class="card"><div class="content">
+    <p class="type green">Try this</p>
+    <h2>Rows for things people scan</h2>
+    <div class="row"><span class="grow">First item<small>Extra detail</small></span><button class="pill">Remove</button></div>
+    <div class="row done"><span class="grow">An item that is done</span></div>
+  </div></section>
+
+  <section class="card"><div class="empty">
+    <h2>All caught up</h2>
+    <p class="muted">You have read every card here.</p>
+    <button class="pill">Show read cards</button>
+  </div></section>
+</main>
+
+<dialog class="panel" id="panel" aria-labelledby="panel-title">
+  <div class="panel-head"><h2 id="panel-title">Add a source</h2><button class="pill" id="close">Close</button></div>
+  <form class="panel-body" method="dialog">
+    <label class="field">Name<input placeholder="Morning news"></label>
+    <label class="field">Email<input value="news@" aria-invalid="true" aria-describedby="email-error"><small id="email-error">This email is not complete. Add the part after the @.</small></label>
+    <button class="button primary">Add source</button>
+    <button class="button danger">Delete source</button>
+  </form>
+</dialog>
+<div class="toast" role="status" id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+let timer;
+$('open').onclick = () => $('panel').showModal();
+$('close').onclick = () => $('panel').close();
+$('copy').onclick = () => {
+  $('toast').textContent = 'Text copied';
+  $('toast').classList.add('show');
+  clearTimeout(timer);
+  timer = setTimeout(() => $('toast').classList.remove('show'), 1600);
+};
+</script>
+</body>
+</html>
