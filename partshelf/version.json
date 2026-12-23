@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "name": "PartShelf",
+  "description": "Parts, shelf locations and stock for food service equipment",
+  "icon": "icons/icon-512.png",
+  "updated": "2026-12-23",
+  "changelog": [
+    { "version": "1.0.0", "date": "2026-12-23", "notes": "First release. Track parts, shelves and van bins. Receive stock, sell it, use it on service jobs, move it and count it. Reorder list, full history with undo, spreadsheet import and export, and backups. Data stays on this device." }
+  ]
+}

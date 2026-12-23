@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PartShelf</title>
+<meta name="description" content="Parts, shelf locations and stock for food service equipment.">
+<meta name="theme-color" content="#ffd84a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#parts">PartShelf</a>
+  <nav aria-label="Main">
+    <a href="#parts">Parts</a>
+    <a href="#shelves">Shelves</a>
+    <a href="#history">History</a>
+    <a href="#data">Data</a>
+  </nav>
+  <div id="quick">
+    <button class="go" data-act="txn" data-type="receive">Add stock</button>
+    <button class="go dark" data-act="txn" data-type="sale">Remove stock</button>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<dialog id="form-dialog" aria-labelledby="form-title"></dialog>
+<dialog id="shelf-dialog" aria-labelledby="shelf-title"></dialog>
+<div id="toast" role="status"></div>
+<datalist id="part-options"></datalist>
+<datalist id="site-options"></datalist>
+<datalist id="category-options"></datalist>
+<input type="file" id="file" hidden aria-label="Choose a file">
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "PartShelf",
+  "short_name": "PartShelf",
+  "description": "Parts, shelf locations and stock for food service equipment",
+  "id": "/partshelf/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffd84a",
+  "theme_color": "#ffd84a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
