@@ -91,6 +91,7 @@ dt { color: var(--soft); } dd { margin: 0; font-weight: 700; overflow-wrap: anyw
 
 dialog { width: min(720px, 100vw - 24px); max-height: calc(100dvh - 24px); border: 0; border-radius: 12px; padding: 0; background: var(--bg); color: var(--ink); }
 #shelf-dialog { width: min(440px, 100vw - 24px); }
+dialog.ask { width: min(440px, 100vw - 24px); } .ask .btns { justify-content: flex-end; }
 dialog::backdrop { background: rgb(0 0 0 / .55); }
 dialog form { padding: 22px; display: grid; gap: 18px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

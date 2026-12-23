@@ -373,6 +373,15 @@ function txnForm(type, preset = [{}]) {
   preset.forEach((x, i) => add({ ...x, focus: i === 0 })); labels();
 }
 
+/** Resolves to true only when the action button is pressed. */
+function ask(question, action) {
+  const box = document.createElement('dialog');
+  box.className = 'ask'; box.setAttribute('aria-labelledby', 'ask-text');
+  box.innerHTML = `<form method="dialog"><p id="ask-text">${esc(question)}</p><div class="btns"><button class="btn" value="">Cancel</button><button class="btn main" value="yes">${esc(action)}</button></div></form>`;
+  document.body.append(box); box.showModal();
+  return new Promise((done) => box.addEventListener('close', () => { box.remove(); done(box.returnValue === 'yes'); }));
+}
+
 // ---- Files ----
 function download(name, data, type) {
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], { type }));
@@ -382,7 +391,7 @@ const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth(
 const csv = (name, rows) => download(`${name}-${today()}.csv`, typeof rows === 'string' ? rows : c.toCsv(rows), 'text/csv');
 function pickFile(accept, use) {
   const f = $('#file'); f.accept = accept; f.value = '';
-  f.onchange = async () => { try { await use(await f.files[0].text()); render(); } catch (e) { alert(e.message); } };
+  f.onchange = async () => { try { await use(await f.files[0].text()); render(); } catch (e) { toast(e.message); } };
   f.click();
 }
 function exportHistory() {
@@ -396,7 +405,7 @@ function exportHistory() {
 const upload = (from) => change((s) => { if (s.parts.length || s.locations.length || s.txns.length) throw new Error('The shared stock is no longer empty, so nothing was copied.'); return { ...from, sample: false }; });
 const acts = {
   sync: () => sync(), 'sign-out': () => { shared.signOut(); state = shared.state; }, password: passwordForm, 'person-form': (d) => personForm(d.email),
-  'remove-person': async (d) => { if (confirm(`Remove ${d.email}? They lose access straight away. Their past changes stay in the history.`)) people = await shared.removePerson(d.email); },
+  'remove-person': async (d) => { if (await ask(`Remove ${d.email}? They lose access straight away. Their past changes stay in the history.`, 'Remove')) people = await shared.removePerson(d.email); },
   'copy-local': async () => { await upload(localStock()); toast('Now shared with everyone who signs in'); },
   close: (d, el) => el.closest('dialog').close(),
   txn: (d) => txnForm(d.type, [{ part: d.part, loc: d.loc }]),
@@ -404,16 +413,16 @@ const acts = {
   'part-form': (d) => partForm(d.id), 'shelf-form': (d) => shelfForm(d.id),
   'archive-part': async (d) => { await change((s) => c.archivePart(s, d.id)); toast('Part archived'); }, 'unarchive-part': (d) => change((s) => c.archivePart(s, d.id, false)),
   'archive-shelf': async (d) => { await change((s) => c.archiveLocation(s, d.id)); toast('Shelf archived'); location.hash = 'shelves'; }, 'unarchive-shelf': (d) => change((s) => c.archiveLocation(s, d.id, false)),
-  undo: async (d) => { if (confirm('Undo this change? The stock goes back, and both entries stay in the history.')) { await change((s) => c.undo(s, d.id, { by: localStorage.getItem(WHO) })); toast('Undone'); } },
+  undo: async (d) => { if (await ask('Undo this change? The stock goes back, and both entries stay in the history.', 'Undo change')) { await change((s) => c.undo(s, d.id, { by: localStorage.getItem(WHO) })); toast('Undone'); } },
   low: () => { ui.low = !ui.low; ui.limit = 150; }, more: () => { ui.limit += 150; }, 'more-history': () => { ui.hlimit += 60; },
   sample: () => change(() => sampleState()),
-  'clear-sample': async () => { if (confirm('Clear the sample parts, and anything you added to them?')) { await change(() => c.emptyState()); location.hash = 'parts'; } },
-  wipe: () => { if (confirm('Delete every part, shelf and history entry on this device? This cannot be undone.')) { put(c.emptyState()); location.hash = 'parts'; } },
+  'clear-sample': async () => { if (await ask('Clear the sample parts, and anything you added to them?', 'Clear')) { await change(() => c.emptyState()); location.hash = 'parts'; } },
+  wipe: async () => { if (await ask('Delete every part, shelf and history entry on this device? This cannot be undone.', 'Delete everything')) { put(c.emptyState()); location.hash = 'parts'; } },
   export: () => csv(ui.low ? 'reorder-list' : 'parts', c.exportParts(state, shownParts())), 'export-history': exportHistory,
   template: () => csv('parts-template', [Object.values(c.COLUMNS).map((n) => n[0])]),
   backup: () => download(`partshelf-backup-${today()}.json`, JSON.stringify(state), 'application/json'),
   import: () => pickFile('.csv,text/csv', async (t) => { let r; await change((s) => (r = c.importCsv(s, t, { by: localStorage.getItem(WHO) })).state); toast(`${r.added} parts added, ${r.updated} updated`); location.hash = 'parts'; }),
-  restore: () => pickFile('.json,application/json', async (t) => { const next = c.readBackup(t); if (shared) { await upload(next); toast('Backup restored'); return; } if (confirm(`Replace everything on this device with this backup? It has ${next.parts.length} parts and ${next.txns.length} history entries.`)) { put(next); broken = false; toast('Backup restored'); } }),
+  restore: () => pickFile('.json,application/json', async (t) => { const next = c.readBackup(t); if (shared) { await upload(next); toast('Backup restored'); return; } if (await ask(`Replace everything on this device with this backup? It has ${next.parts.length} parts and ${next.txns.length} history entries.`, 'Replace')) { put(next); broken = false; toast('Backup restored'); } }),
 };
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return;
