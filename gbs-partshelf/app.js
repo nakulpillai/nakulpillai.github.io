@@ -4,12 +4,12 @@ import { createShared } from './shared.mjs';
 import { readXlsx } from './xlsx.mjs';
 import { getToken, dropToken, prepare } from './google.mjs';
 
-const KEY = 'partshelf:v1', WHO = 'partshelf:by';
+const KEY = 'partshelf:v1', OWN = 'partshelf:own', WHO = 'partshelf:by';
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => `&#${m.charCodeAt(0)};`);
 const num = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 3 });
 const money = (n) => '$' + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const view = $('#view'), dialog = $('#form-dialog'), shelfDialog = $('#shelf-dialog'), settings = $('#settings');
+const view = $('#view'), dialog = $('#form-dialog'), shelfDialog = $('#shelf-dialog');
 
 // ---- Saving ----
 // With a Google Sheet chosen in Settings, stock is shared. Otherwise it stays in this browser.
@@ -26,6 +26,12 @@ if (shared) state = shared.state; else try {
   if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, JSON.stringify(sampleState()));
   state = load();
 } catch { broken = true; }
+
+/** The person's own parts. While test data is showing, they wait under another key. */
+function ownStock() {
+  const s = load(); if (!s.sample) return s;
+  const kept = localStorage.getItem(OWN); return kept ? JSON.parse(kept) : c.emptyState();
+}
 
 /** Start from the latest saved copy, so two open tabs cannot overwrite each other. */
 async function change(fn) {
@@ -56,13 +62,15 @@ const unit = (p, n) => (p.unit === 'each' ? '' : ' ' + p.unit);
 
 function render() {
   const [page, id] = location.hash.slice(1).split('/');
-  const pages = { parts: partsPage, part: partPage, add: () => '<div id="add-part"></div>' };
+  const pages = { parts: partsPage, part: partPage, add: () => '<div id="add-part"></div>', settings: settingsPage };
   const name = pages[page] ? page : 'parts';
   if (shared && !shared.connected()) { lostPage(); return; }
   // Redrawing would wipe what is being typed into the new part form.
   if (name === 'add' && !broken && $('#add-part')) return;
+  // The same goes for choosing a Google Sheet.
+  if (name === 'settings' && $('#sheets')) return;
   if (broken) view.innerHTML = `<div class="empty"><h1>Saved data could not be read</h1><p>Nothing has been deleted. Restore your latest backup to carry on.</p><div class="btns"><button class="btn main" data-act="restore">Restore a backup</button></div></div>`;
-  else view.innerHTML = (shared && (shared.expired || !shared.online) ? `<div class="notice" role="status"><span>${shared.expired ? 'Your Google sign-in has run out.' : 'No connection.'} ${shared.synced ? `Showing stock from ${esc(new Date(shared.synced).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}.` : 'Stock has not loaded yet.'}</span><button class="btn plain" data-act="sync">${shared.expired ? 'Continue with Google' : 'Try again'}</button></div>` : shared?.behind ? '<div class="notice" role="status"><span>Your changes are saved, but the parts list in the Google Sheet is not up to date yet.</span><button class="btn plain" data-act="sync">Update it now</button></div>' : '') + (state.sample ? `<div class="notice"><span>Test data: these parts are made up, and saved only on this device.</span><button class="btn plain" data-act="clear-sample">Clear and start with my own</button></div>` : '') + pages[name](id);
+  else view.innerHTML = (shared && (shared.expired || !shared.online) ? `<div class="notice" role="status"><span>${shared.expired ? 'Your Google sign-in has run out.' : 'No connection.'} ${shared.synced ? `Showing stock from ${esc(new Date(shared.synced).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}.` : 'Stock has not loaded yet.'}</span><button class="btn plain" data-act="sync">${shared.expired ? 'Continue with Google' : 'Try again'}</button></div>` : shared?.behind ? '<div class="notice" role="status"><span>Your changes are saved, but the parts list in the Google Sheet is not up to date yet.</span><button class="btn plain" data-act="sync">Update it now</button></div>' : '') + (state.sample && name !== 'settings' ? `<div class="notice"><span>Test data: these parts are made up, and saved only on this device.</span><button class="btn plain" data-act="clear-sample">Clear and start with my own</button></div>` : '') + pages[name](id);
   const live = state.parts.filter((p) => !p.archived), opts = (a) => [...new Set(a)].filter(Boolean).sort().map((v) => `<option value="${esc(v)}">`).join('');
   $('#part-options').innerHTML = opts(live.map(c.partLabel));
   $('#site-options').innerHTML = opts(state.locations.map((l) => l.site));
@@ -77,14 +85,14 @@ function lostPage() {
 }
 
 /** Stock entered on this device before sharing was turned on. */
-function localStock() { try { const s = load(); return s.sample || !s.parts.length ? null : s; } catch { return null; } }
+function localStock() { try { const s = ownStock(); return s.parts.length ? s : null; } catch { return null; } }
 const copyButton = () => { const s = shared && !shared.rev && shared.synced && localStock(); return s ? `<button class="btn main" data-act="copy-local">Share the ${num(s.parts.length)} parts on this device</button>` : ''; };
 
 // ---- Keeping up with other people ----
 let behind = false;
 /** Show new stock without disturbing an open form or a search being typed. */
 function catchUp() {
-  if (dialog.open || shelfDialog.open || settings.open) { behind = true; return; }
+  if (dialog.open || shelfDialog.open) { behind = true; return; }
   behind = false;
   const typing = view.contains(document.activeElement) && document.activeElement.matches('input, select');
   if (typing) { drawParts(); if ($('#events')) drawHistory(); return; }
@@ -96,7 +104,7 @@ async function sync(ask) {
   let fresh = false, failed;
   try { fresh = await shared.pull(ask); } catch (e) { failed = e; }
   state = shared.state;
-  if (!shared.connected()) { dialog.close(); shelfDialog.close(); settings.close(); render(); return; }
+  if (!shared.connected()) { dialog.close(); shelfDialog.close(); render(); return; }
   if (fresh || !had || was !== [shared.online, shared.expired].join()) catchUp();
   if (ask && failed) throw failed;
 }
@@ -106,23 +114,22 @@ if (shared) {
   addEventListener('online', () => sync());
   prepare().catch(() => {});
 }
-for (const d of [dialog, shelfDialog, settings]) d.addEventListener('close', () => { if (behind) catchUp(); });
+for (const d of [dialog, shelfDialog]) d.addEventListener('close', () => { if (behind) catchUp(); });
 
 const status = (p, q) => ({ out: '<span class="low out">Out of stock</span>', low: '<span class="low">Low</span>', ok: `<span class="soft">${esc(p.unit)}</span>` })[c.level(p, q)];
 
 const boxes = () => `<div class="boxes"><button data-act="part-form">Add a part</button><button data-act="count-part">Count a part</button><button data-act="find-part">Find a part</button></div>`;
-const importButton = '<button class="btn" data-act="import">Import spreadsheet</button>';
 function partsPage() {
   if (shared && !state.parts.length) return !shared.synced ? '<p class="none">Loading the shared stock…</p>' : `<div class="empty"><h1>What's on your shelves?</h1>
     <p>Nothing has been added to the shared stock yet. Everyone who uses the same Google Sheet will see what you add here.</p>
-    ${boxes()}<div class="btns">${copyButton()}${importButton}</div></div>`;
+    ${boxes()}${copyButton() && `<div class="btns">${copyButton()}</div>`}</div>`;
   if (!state.parts.length) return `<div class="empty"><h1>What's on your shelves?</h1>
     
-    ${boxes()}<div class="btns">${importButton}</div>
+    ${boxes()}
     <p class="small">Everything is saved in this browser, on this device only.</p></div>`;
   return `<h1 class="unseen">Parts</h1>
     ${boxes()}
-    <div class="find"><input type="search" id="q" aria-label="Search parts" placeholder="Search or scan a part, model or shelf" value="${esc(ui.q)}" autocomplete="off">${importButton}</div>
+    <div class="find"><input type="search" id="q" aria-label="Search parts" placeholder="Search or scan a part, model or shelf" value="${esc(ui.q)}" autocomplete="off"></div>
     <div id="results"></div>`;
 }
 function shownParts() {
@@ -234,7 +241,7 @@ function openForm(box, html, submit) {
     const b = $('.end .main', form); if (b.disabled) return;
     b.disabled = true;
     try { await submit(Object.fromEntries(new FormData(form)), form, e.submitter); if ($('form', box) === form) { behind = false; box.close?.(); } render(); } catch (err) {
-      if (shared && !shared.connected()) { dialog.close(); shelfDialog.close(); settings.close(); render(); } else { const box = $('.error', form); box.textContent = err.message; box.scrollIntoView({ block: 'nearest' }); }
+      if (shared && !shared.connected()) { dialog.close(); shelfDialog.close(); render(); } else { const box = $('.error', form); box.textContent = err.message; box.scrollIntoView({ block: 'nearest' }); }
     }
     b.disabled = false;
   });
@@ -462,7 +469,7 @@ function countTable() {
 // Chrome and Edge offer this event, which allows a real button. Apple allows only its own Share menu.
 let installer = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installer = e; drawInstall(); });
-addEventListener('appinstalled', () => { installer = null; $('#install', settings)?.replaceChildren(); toast('Added to your home screen'); });
+addEventListener('appinstalled', () => { installer = null; $('#install')?.remove(); toast('Added to your home screen'); });
 function installSteps() {
   if (window.PREVIEW) return '<p class="soft">Open the live app to do this. This page is only a preview.</p>';
   if (installer) return '<p class="soft">Open it like any other app.</p><button type="button" class="btn" data-act="install">Add to home screen</button>';
@@ -471,44 +478,50 @@ function installSteps() {
   if (/Android/.test(ua)) return '<ol><li>Open the browser’s menu, usually ⋮ at the top right.</li><li>Choose <b>Add to Home screen</b> or <b>Install app</b>.</li></ol>';
   return '<p class="soft">On your phone, open this page and press the gear for the steps. On a computer, look for “Install” in the browser’s menu.</p>';
 }
-const installPart = () => (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '' : `<div id="install"><strong>Add to home screen</strong>${installSteps()}</div>`);
-function drawInstall() { const b = $('#install', settings); if (b) b.outerHTML = installPart(); }
+const installPart = () => (matchMedia('(display-mode: standalone)').matches || navigator.standalone ? '' : `<section id="install"><h2>Add to home screen</h2>${installSteps()}</section>`);
+function drawInstall() { const b = $('#install'); if (b) b.outerHTML = installPart(); }
 async function install() {
   const e = installer; if (!e) return;
   installer = null; // It can be used only once.
   await e.prompt(); await e.userChoice; drawInstall();
 }
 
-function settingsForm() {
-  if (shared) {
-    settings.innerHTML = `<form method="dialog"><h2 id="settings-title">Settings</h2>
-      <div><strong>Connected to “${esc(shared.name)}”</strong><p class="soft">Signed in as ${esc(shared.person?.name)} (${esc(shared.person?.email)}). The parts list is on the PartShelf tab of that sheet. Make changes here, not there: GBS PartShelf writes that tab again after every change.</p></div>
-      <p><a href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(shared.file)}/edit#gid=${Number(shared.table)}" target="_blank" rel="noopener">Open the Google Sheet</a></p>
-      <div><strong>Add people</strong><p class="soft">Press Share in the Google Sheet and add them as an Editor. They open GBS PartShelf, press the gear and choose the same sheet.</p></div>
-      ${installPart()}
-      <div class="end"><button type="button" class="btn plain danger" data-act="disconnect">Use a different sheet</button><button class="btn main">Done</button></div></form>`;
-    settings.showModal(); return;
-  }
-  prepare().catch(() => {});
-  openForm(settings, `<h2 id="settings-title">Settings</h2>
-    <div><strong>Connect Google Drive</strong><p class="soft">Sign in, then choose the Google Sheet to keep your stock in. GBS PartShelf does not make new files. Google will ask to let it use your Google Sheets and see the names of your Drive files.</p></div>
-    ${window.PREVIEW ? '<p class="notice">This preview page is not allowed to reach Google, so connecting works only in the live app.</p>' : ''}
-    ${installPart()}
-    ${end('Connect Google Drive')}`, async () => {
+function settingsPage() {
+  const connection = shared ? `<section><h2>Google Sheet</h2><p><b>Connected to “${esc(shared.name)}”</b></p>
+      <p class="soft">Signed in as ${esc(shared.person?.name)} (${esc(shared.person?.email)}). The parts list is on the PartShelf tab of that sheet. Make changes here, not there: GBS PartShelf writes that tab again after every change.</p>
+      <div class="btns"><a class="btn" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(shared.file)}/edit#gid=${Number(shared.table)}" target="_blank" rel="noopener">Open the Google Sheet</a><button class="btn plain danger" data-act="disconnect">Use a different sheet</button></div></section>
+    <section><h2>Add people</h2><p class="soft">Press Share in the Google Sheet and add them as an Editor. They open GBS PartShelf, press the gear and choose the same sheet.</p></section>`
+    : `<section><h2>Google Drive</h2><p class="soft">Sign in, then choose the Google Sheet to keep your stock in. GBS PartShelf does not make new files. Google will ask to let it use your Google Sheets and see the names of your Drive files.</p>
+      ${window.PREVIEW ? '<p class="soft">This preview page is not allowed to reach Google, so connecting works only in the live app.</p>' : ''}
+      <button class="btn main" data-act="connect">Connect Google Drive</button><p class="error" id="connect-error" role="alert"></p></section>`;
+  const kept = state.sample && localStock();
+  const test = shared ? '<p class="soft">Test data is off while a Google Sheet is connected, so made-up parts never end up in it.</p>'
+    : state.sample ? `<p class="soft">Made-up parts are showing now. ${kept ? `Your own ${num(kept.parts.length)} ${kept.parts.length === 1 ? 'part is' : 'parts are'} kept safe, and ${kept.parts.length === 1 ? 'comes' : 'come'} back when you clear the test data.` : 'Clear them to start with your own.'}</p><button class="btn" data-act="clear-sample">Clear test data</button>`
+    : '<p class="soft">Fill the app with made-up parts to try it out. Your own parts are put aside, and come back when you clear the test data.</p><button class="btn" data-act="use-sample">Use test data</button>';
+  return `<div id="settings"><a class="back" href="#parts">All parts</a><h1>Settings</h1>${connection}
+    <section><h2>Import spreadsheet</h2><p class="soft">Add or update many parts from an Excel or CSV file. It needs a “Part number” column, and “Name” or “Quantity”.</p><button class="btn" data-act="import">Choose a file</button></section>
+    <section><h2>Test data</h2>${test}</section>
+    ${installPart()}</div>`;
+}
+async function connect() {
+  const say = (m) => { const el = $('#connect-error'); if (el) el.textContent = m; };
+  say('');
+  try {
     if (window.PREVIEW) throw new Error('The preview cannot reach Google. Connect in the live app.');
-    chooseSheet(await drive.sheets());
-    throw new Error(''); // Not finished yet: keep the window open.
-  });
+    const list = await drive.sheets();
+    if ($('#settings')) chooseSheet(list);
+  } catch (e) { say(e.message); throw new Error(''); } // Already shown beside the button.
 }
 /** The second step of connecting: pick the one sheet to use. */
 function chooseSheet(list) {
-  const say = (m) => { $('.error', settings).textContent = m; };
-  settings.innerHTML = `<form novalidate><h2 id="settings-title">Choose your Google Sheet</h2>
+  const page = $('#settings'), say = (m) => { $('.error', page).textContent = m; };
+  page.innerHTML = `<form novalidate><h1>Choose your Google Sheet</h1>
     <span class="add"><input type="search" id="sheet-q" aria-label="Search your Google Sheets" placeholder="Search by name" autocomplete="off"><button class="btn">Search</button></span>
     <div class="picks" id="sheets" role="group" aria-label="Your Google Sheets"></div>
     <p class="soft small">Not here? <a href="https://sheets.new" target="_blank" rel="noopener">Make a blank sheet in Google</a>, give it a name, then press Search.</p>
-    <div class="end"><p class="error" role="alert"></p><button type="button" class="btn plain" data-act="close">Cancel</button></div></form>`;
-  const box = $('#sheets', settings), form = $('form', settings);
+    <p class="error" role="alert"></p><div class="btns"><button type="button" class="btn" data-act="not-now">Cancel</button></div></form>`;
+  scrollTo(0, 0);
+  const box = $('#sheets', page), form = $('form', page);
   const draw = (files) => {
     box.innerHTML = files.map((f) => `<button type="button" class="pick" data-id="${esc(f.id)}" data-name="${esc(f.name)}"><span><strong>${esc(f.name)}</strong><span class="soft small">${f.ownedByMe ? 'Yours' : esc(f.owners?.[0]?.displayName ? 'From ' + f.owners[0].displayName : 'Shared')}, changed ${esc(new Date(f.modifiedTime).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }))}</span></span></button>`).join('') || '<p class="soft">No Google Sheets found.</p>';
   };
@@ -522,12 +535,12 @@ function chooseSheet(list) {
   box.addEventListener('click', async (e) => {
     const b = e.target.closest('.pick'); if (!b) return;
     if (!await ask(`Keep your stock in “${b.dataset.name}”? GBS PartShelf adds its own tab for the parts list and a hidden one for its record. It does not change your other tabs.`, 'Use this sheet')) return;
-    busy(async () => { await drive.connect(b.dataset.id); location.reload(); await new Promise(() => {}); });
+    busy(async () => { await drive.connect(b.dataset.id); location.hash = 'parts'; location.reload(); await new Promise(() => {}); });
   });
 }
 async function disconnect() {
   if (!await ask('Stop using this sheet on this device? The stock stays in the Google Sheet. This device goes back to the parts saved on it before.', 'Disconnect')) return;
-  shared.disconnect(); dropToken(); location.reload();
+  shared.disconnect(); dropToken(); location.hash = 'parts'; location.reload();
 }
 
 /** Resolves to true only when the action button is pressed. */
@@ -559,12 +572,13 @@ async function importFile(file) {
   const tabs = excel ? await readXlsx(await file.arrayBuffer()) : [c.parseCsv(await file.text())];
   const rows = tabs.find((t) => c.headingRow(t) >= 0) || tabs[0] || [];
   // Real parts never mix with the test data.
-  const run = (s) => c.importRows(s.sample ? c.emptyState() : s, rows, { by: localStorage.getItem(WHO) });
+  const run = (s) => c.importRows(s.sample ? ownStock() : s, rows, { by: localStorage.getItem(WHO) });
   let r; try { r = run(state); } catch (e) { await ask(`Nothing was imported. ${e.message}`, 'OK', true); return; }
   const n = (x, one, many) => `${num(x)} ${x === 1 ? one : many}`;
-  if (!await ask(`Import “${file.name}”? ${n(r.added, 'new part', 'new parts')}, ${n(r.updated, 'part', 'parts')} already here, ${n(r.counted, 'count changes', 'counts change')}. Quantities in the file replace what is on each shelf. ${state.sample ? 'The test data will be removed.' : 'Parts not in the file stay as they are.'} ${shared ? `This updates “${shared.name}”.` : 'No Google Sheet is connected, so this is saved only on this device.'}`, 'Import')) return;
+  if (!await ask(`Import “${file.name}”? ${n(r.added, 'new part', 'new parts')}, ${n(r.updated, 'part', 'parts')} already here, ${n(r.counted, 'count changes', 'counts change')}. Quantities in the file replace what is on each shelf. Parts not in the file stay as they are.${state.sample ? ' The test data will be cleared.' : ''} ${shared ? `This updates “${shared.name}”.` : 'No Google Sheet is connected, so this is saved only on this device.'}`, 'Import')) return;
   toast('Importing…');
   await change((s) => (r = run(s)).state);
+  if (!shared) localStorage.removeItem(OWN);
   toast(`${n(r.added, 'part', 'parts')} added, ${num(r.updated)} updated${shared && !shared.behind ? ' in the Google Sheet' : ''}`); location.hash = 'parts';
 }
 function exportHistory() {
@@ -577,7 +591,8 @@ function exportHistory() {
 /** Start the shared stock from a full copy, with its history. Only works while it is empty. */
 const upload = (from) => change((s) => { if (s.parts.length || s.locations.length || s.txns.length) throw new Error('The shared stock is no longer empty, so nothing was copied.'); return { ...from, sample: false }; });
 const acts = {
-  sync: () => sync(true), reload: () => location.reload(), settings: settingsForm, install, disconnect,
+  sync: () => sync(true), reload: () => location.reload(), settings: () => { location.hash = 'settings'; }, connect, install, disconnect,
+  'not-now': () => { $('#sheets').remove(); },
   'copy-local': async () => { await upload(localStock()); toast('Now saved in the Google Sheet'); },
   close: (d, el) => { const box = el.closest('dialog'); if (box) box.close(); else location.hash = 'parts'; },
   txn: (d) => txnForm(d.type, [{ part: d.part, loc: d.loc }]),
@@ -593,19 +608,25 @@ const acts = {
     setTimeout(() => { const q = $('#q'); q?.scrollIntoView({ block: 'center' }); q?.focus({ preventScroll: true }); });
   },
   low: () => { ui.low = !ui.low; ui.limit = 150; }, more: () => { ui.limit += 150; }, 'more-history': () => { ui.hlimit += 60; },
-  'clear-sample': async () => { if (await ask('Clear the sample parts, and anything you added to them?', 'Clear')) { await change(() => c.emptyState()); location.hash = 'parts'; } },
+  'clear-sample': async () => { if (await ask(`Clear the test parts, and anything you added to them?${localStock() ? ' Your own parts come back.' : ''}`, 'Clear')) { put(ownStock()); localStorage.removeItem(OWN); toast('Test data cleared'); location.hash = 'parts'; } },
+  'use-sample': () => {
+    const s = load();
+    if (s.sample) return;
+    if (s.parts.length || s.locations.length || s.txns.length) localStorage.setItem(OWN, JSON.stringify(s)); else localStorage.removeItem(OWN);
+    put(sampleState()); toast('Showing test data'); location.hash = 'parts';
+  },
   wipe: async () => { if (await ask('Delete every part, shelf and history entry on this device? This cannot be undone.', 'Delete everything')) { put(c.emptyState()); location.hash = 'parts'; } },
   export: () => csv(ui.low ? 'reorder-list' : 'parts', c.exportParts(state, shownParts())), 'export-history': exportHistory,
   template: () => csv('parts-template', [Object.values(c.COLUMNS).map((n) => n[0])]),
   backup: () => download(`partshelf-backup-${today()}.json`, JSON.stringify(state), 'application/json'),
   import: () => pickFile('.xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', importFile),
-  restore: () => pickFile('.json,application/json', async (f) => { const next = c.readBackup(await f.text()); if (shared) { await upload(next); toast('Backup restored'); return; } if (await ask(`Replace everything on this device with this backup? It has ${next.parts.length} parts and ${next.txns.length} history entries.`, 'Replace')) { put(next); broken = false; toast('Backup restored'); } }),
+  restore: () => pickFile('.json,application/json', async (f) => { const next = c.readBackup(await f.text()); if (shared) { await upload(next); toast('Backup restored'); return; } if (await ask(`Replace everything on this device with this backup? It has ${next.parts.length} parts and ${next.txns.length} history entries.`, 'Replace')) { put(next); localStorage.removeItem(OWN); broken = false; toast('Backup restored'); } }),
 };
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const y = scrollY, inDialog = el.closest('dialog');
   if (shared) el.disabled = true;
-  try { await acts[el.dataset.act](el.dataset, el); if (!inDialog && !dialog.open && !shelfDialog.open && !settings.open) { render(); scrollTo(0, y); } } catch (err) { if (shared && !shared.connected()) render(); toast(err.message); }
+  try { await acts[el.dataset.act](el.dataset, el); if (!inDialog && !dialog.open && !shelfDialog.open) { render(); scrollTo(0, y); } } catch (err) { if (shared && !shared.connected()) render(); toast(err.message); }
   el.disabled = false;
 });
 view.addEventListener('input', (e) => {
