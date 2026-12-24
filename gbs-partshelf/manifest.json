@@ -2,7 +2,7 @@
   "name": "GBS PartShelf",
   "short_name": "GBS PartShelf",
   "description": "Parts, shelf locations and stock for food service equipment",
-  "id": "/partshelf/",
+  "id": "/gbs-partshelf/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

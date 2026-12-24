@@ -39,4 +39,4 @@ Import spreadsheet reads `.xlsx` and `.csv` files (`xlsx.mjs`). It uses the firs
 
 ## Develop
 
-Run the tests with `node --test` in this folder. To run the app, serve the repository root (`python3 -m http.server`) and open `/partshelf/`.
+Run the tests with `node --test` in this folder. To run the app, serve the repository root (`python3 -m http.server`) and open `/gbs-partshelf/`.
