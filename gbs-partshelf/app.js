@@ -111,18 +111,17 @@ for (const d of [dialog, shelfDialog, settings]) d.addEventListener('close', () 
 const status = (p, q) => ({ out: '<span class="low out">Out of stock</span>', low: '<span class="low">Low</span>', ok: `<span class="soft">${esc(p.unit)}</span>` })[c.level(p, q)];
 
 const boxes = () => `<div class="boxes"><button data-act="part-form">Add a part</button><button data-act="count-part">Count a part</button><button data-act="find-part">Find a part</button></div>`;
-const importButton = '<button class="btn" data-act="import">Import spreadsheet</button>';
 function partsPage() {
   if (shared && !state.parts.length) return !shared.synced ? '<p class="none">Loading the shared stock…</p>' : `<div class="empty"><h1>What's on your shelves?</h1>
     <p>Nothing has been added to the shared stock yet. Everyone who uses the same Google Sheet will see what you add here.</p>
-    ${boxes()}<div class="btns">${copyButton()}${importButton}</div></div>`;
+    ${boxes()}${copyButton() && `<div class="btns">${copyButton()}</div>`}</div>`;
   if (!state.parts.length) return `<div class="empty"><h1>What's on your shelves?</h1>
     
-    ${boxes()}<div class="btns">${importButton}</div>
+    ${boxes()}
     <p class="small">Everything is saved in this browser, on this device only.</p></div>`;
   return `<h1 class="unseen">Parts</h1>
     ${boxes()}
-    <div class="find"><input type="search" id="q" aria-label="Search parts" placeholder="Search or scan a part, model or shelf" value="${esc(ui.q)}" autocomplete="off">${importButton}</div>
+    <div class="find"><input type="search" id="q" aria-label="Search parts" placeholder="Search or scan a part, model or shelf" value="${esc(ui.q)}" autocomplete="off"></div>
     <div id="results"></div>`;
 }
 function shownParts() {
@@ -479,12 +478,14 @@ async function install() {
   await e.prompt(); await e.userChoice; drawInstall();
 }
 
+const importPart = () => `<div id="import"><strong>Import spreadsheet</strong><p class="soft">Add or update many parts from an Excel or CSV file. It needs a “Part number” column, and “Name” or “Quantity”.</p><button type="button" class="btn" data-act="import">Choose a file</button></div>`;
 function settingsForm() {
   if (shared) {
     settings.innerHTML = `<form method="dialog"><h2 id="settings-title">Settings</h2>
       <div><strong>Connected to “${esc(shared.name)}”</strong><p class="soft">Signed in as ${esc(shared.person?.name)} (${esc(shared.person?.email)}). The parts list is on the PartShelf tab of that sheet. Make changes here, not there: GBS PartShelf writes that tab again after every change.</p></div>
       <p><a href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(shared.file)}/edit#gid=${Number(shared.table)}" target="_blank" rel="noopener">Open the Google Sheet</a></p>
       <div><strong>Add people</strong><p class="soft">Press Share in the Google Sheet and add them as an Editor. They open GBS PartShelf, press the gear and choose the same sheet.</p></div>
+      ${importPart()}
       ${installPart()}
       <div class="end"><button type="button" class="btn plain danger" data-act="disconnect">Use a different sheet</button><button class="btn main">Done</button></div></form>`;
     settings.showModal(); return;
@@ -493,7 +494,8 @@ function settingsForm() {
   openForm(settings, `<h2 id="settings-title">Settings</h2>
     <div><strong>Connect Google Drive</strong><p class="soft">Sign in, then choose the Google Sheet to keep your stock in. GBS PartShelf does not make new files. Google will ask to let it use your Google Sheets and see the names of your Drive files.</p></div>
     ${window.PREVIEW ? '<p class="notice">This preview page is not allowed to reach Google, so connecting works only in the live app.</p>' : ''}
-    ${installPart()}
+    ${importPart()}
+      ${installPart()}
     ${end('Connect Google Drive')}`, async () => {
     if (window.PREVIEW) throw new Error('The preview cannot reach Google. Connect in the live app.');
     chooseSheet(await drive.sheets());
@@ -553,6 +555,7 @@ function pickFile(accept, use) {
 }
 /** Show what a spreadsheet would change, then save it all or nothing. */
 async function importFile(file) {
+  settings.close(); // Messages would be hidden behind it.
   if (file.size > 20e6) throw new Error('That file is too big. Split it into smaller files.');
   const old = /\.xls$/i.test(file.name), excel = /\.xls[xm]$/i.test(file.name);
   if (old) throw new Error('That is an old Excel file. Save it as .xlsx or .csv and try again.');

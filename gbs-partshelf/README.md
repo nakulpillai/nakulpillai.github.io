@@ -25,7 +25,7 @@ Sign-in uses the Google Cloud project of FD Dash (`google.mjs`). It needs the Dr
 
 ## Import a spreadsheet
 
-Import spreadsheet reads `.xlsx` and `.csv` files (`xlsx.mjs`). It uses the first tab with a "Part number" heading and a "Name" or "Quantity" heading.
+Press the gear, then choose a file under Import spreadsheet. It reads `.xlsx` and `.csv` files (`xlsx.mjs`). It uses the first tab with a "Part number" heading and a "Name" or "Quantity" heading.
 
 - Parts are matched by part number. New ones are added, and blank cells change nothing.
 - Quantities replace what is on that shelf. Parts not in the file stay as they are.
